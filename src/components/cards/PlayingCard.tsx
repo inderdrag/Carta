@@ -309,14 +309,16 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             height: '100%',
             borderRadius: dims.radius,
             transformStyle: 'preserve-3d',
-            boxShadow:
-              dragOffset || selected || (isHovered && interactive)
-                ? 'var(--shadow-card-lifted)'
+            boxShadow: dragOffset
+              ? '0 32px 58px -8px rgba(2, 7, 5, 0.86), 0 12px 24px -4px rgba(2, 7, 5, 0.55)'
+              : selected || (isHovered && interactive)
+                ? '0 24px 44px -8px rgba(2, 8, 5, 0.82), 0 8px 18px -4px rgba(2, 8, 5, 0.48), 0 0 0 2px rgba(200, 159, 83, 0.88)'
                 : highlighted
-                  ? '0 0 0 2px rgba(200, 159, 83, 0.92), 0 14px 28px -4px rgba(200, 159, 83, 0.28), var(--shadow-card)'
+                  ? '0 0 0 2px rgba(200, 159, 83, 0.92), 0 14px 28px -4px rgba(200, 159, 83, 0.28), 0 8px 18px -4px rgba(3, 9, 6, 0.62)'
                   : playable
-                    ? '0 0 0 2px rgba(200, 159, 83, 0.82), 0 12px 24px -4px rgba(200, 159, 83, 0.22), var(--shadow-card)'
-                    : 'var(--shadow-card)',
+                    ? '0 0 0 2px rgba(200, 159, 83, 0.8), 0 14px 26px -6px rgba(3, 9, 6, 0.68)'
+                    : '0 6px 14px -3px rgba(3, 9, 6, 0.58), 0 2px 5px -1px rgba(3, 9, 6, 0.36)',
+            transition: 'box-shadow 180ms cubic-bezier(0.2, 0.9, 0.3, 1)',
           }}
         >
           {/* FRONT FACE — Luxury Copperplate Engraved Card */}

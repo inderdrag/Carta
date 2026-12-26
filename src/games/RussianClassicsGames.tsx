@@ -15,6 +15,7 @@ import { foley } from '../core/audio';
 import { formatMoney, useEconomy } from '../core/economy';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard } from '../components/cards/PlayingCard';
+import { OpponentAvatar, VolumetricDeck } from '../components/table/TableRealism';
 import { IconRefresh, IconShield, IconTrophy, SuitPip } from '../components/icons/Icons';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 
@@ -468,9 +469,27 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
             gap: '0.9rem',
           }}
         >
-          {/* Top Row: Opponent Fanned Hand + Physical Deck with Trump */}
+          {/* Top Row: Opponent Cameo + Fanned Hand + Volumetric 3D Deck with Trump */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', zIndex: 2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', minHeight: 112, paddingTop: 10, paddingLeft: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minHeight: 112, paddingTop: 10, paddingLeft: 8 }}>
+              <OpponentAvatar
+                name="Граф Орлов"
+                size={46}
+                active={turnRole === 'ai-thinking'}
+                thinking={turnRole === 'ai-thinking'}
+                reaction={
+                  sweepingDir === 'bito'
+                    ? 'Бито, хорошо!'
+                    : sweepingDir === 'ai'
+                      ? 'Придётся взять…'
+                      : winner === 'player'
+                        ? 'Снимаю шляпу'
+                        : winner === 'ai'
+                          ? 'Партия за мной'
+                          : null
+                }
+              />
+              <div style={{ display: 'flex', alignItems: 'center' }}>
               {aiHand.map((c, idx) => {
                 const mid = (aiHand.length - 1) / 2;
                 const deg = (idx - mid) * 2.4;
@@ -496,9 +515,10 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                   </div>
                 );
               })}
+              </div>
             </div>
 
-            {/* Deck + Sideways Open Trump + Minimal Caption Underneath (Exact Stitch carta_5) */}
+            {/* Volumetric 3D Deck + Sideways Open Trump + Minimal Caption Underneath */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.45rem' }}>
               {deck.length > 0 && trumpCard && (
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>
@@ -514,37 +534,14 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                   </div>
                   {deck.length > 1 && (
                     <div style={{ position: 'relative', zIndex: 3 }}>
-                      <PlayingCard
-                        card={deck[0]}
-                        faceUp={false}
+                      <VolumetricDeck
+                        count={deck.length}
+                        maxCount={36}
+                        topCard={deck[0]}
                         backId={state.equippedBack}
                         size="sm"
-                        dealFrom="none"
+                        showCountBadge
                       />
-                      <div
-                        style={{
-                          position: 'absolute',
-                          inset: 0,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          pointerEvents: 'none',
-                        }}
-                      >
-                        <span
-                          className="font-mono tabular"
-                          style={{
-                            padding: '2px 9px',
-                            borderRadius: 9999,
-                            background: 'rgba(14, 31, 24, 0.92)',
-                            border: '1px solid rgba(200, 159, 83, 0.45)',
-                            color: '#FAF6EE',
-                            fontSize: '0.76rem',
-                          }}
-                        >
-                          {deck.length}
-                        </span>
-                      </div>
                     </div>
                   )}
                 </div>

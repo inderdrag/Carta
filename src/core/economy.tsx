@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { CardBackId, CARD_BACKS, IndexLocale, TableFeltId, TABLE_FELTS } from './cards';
-import { foley } from './audio';
+import { AmbientMode, foley } from './audio';
 
 export type AccountMode = 'virtual' | 'real_rub' | 'real_usd';
 export type ThemeMode = 'baize' | 'ivory' | 'obsidian';
@@ -22,6 +22,8 @@ export interface StakesLeague {
   id: string;
   level: number;
   name: string;
+  hallTitle: string;
+  hallFelt: TableFeltId;
   minPlayerLevel: number;
   minRubBankroll: number;
   rakeRate: number;      // House commission on gross profit
@@ -36,6 +38,8 @@ export const STAKES_LEAGUES: StakesLeague[] = [
     id: 'yard',
     level: 1,
     name: 'Лига I • Городской стол',
+    hallTitle: 'Изумрудное сукно',
+    hallFelt: 'emerald',
     minPlayerLevel: 1,
     minRubBankroll: 0,
     rakeRate: 0.02,
@@ -47,7 +51,9 @@ export const STAKES_LEAGUES: StakesLeague[] = [
   {
     id: 'club',
     level: 2,
-    name: 'Лига II • Клубный салон',
+    name: 'Лига II • Салон «Эрмитаж»',
+    hallTitle: 'Имперский бархат и латунь',
+    hallFelt: 'bordeaux',
     minPlayerLevel: 2,
     minRubBankroll: 2500,
     rakeRate: 0.03,
@@ -59,7 +65,9 @@ export const STAKES_LEAGUES: StakesLeague[] = [
   {
     id: 'grand',
     level: 3,
-    name: 'Лига III • Гранд-Салон',
+    name: 'Лига III • Монте-Карло',
+    hallTitle: 'Королевский сапфир и красное дерево',
+    hallFelt: 'navy',
     minPlayerLevel: 4,
     minRubBankroll: 10000,
     rakeRate: 0.035,
@@ -71,7 +79,9 @@ export const STAKES_LEAGUES: StakesLeague[] = [
   {
     id: 'montecarlo',
     level: 4,
-    name: 'Лига IV • Монте-Карло VIP',
+    name: 'Лига IV • Закрытый Приват',
+    hallTitle: 'Обсидиан и сусальное золото',
+    hallFelt: 'obsidian',
     minPlayerLevel: 7,
     minRubBankroll: 40000,
     rakeRate: 0.04,
@@ -138,6 +148,65 @@ export interface CupRunState {
   losses: number;   // Max 1 loss allowed (2nd loss eliminates)
 }
 
+export interface SitGoMatch {
+  p1: string;
+  p2: string;
+  winner: string | null;
+}
+
+export interface SitGoTournamentState {
+  active: boolean;
+  buyInRub: number;
+  prizePoolRub: number;
+  stage: 'idle' | 'qf' | 'sf' | 'final' | 'champion' | 'eliminated';
+  qf: [SitGoMatch, SitGoMatch, SitGoMatch, SitGoMatch];
+  sf: [SitGoMatch, SitGoMatch];
+  finalMatch: SitGoMatch;
+  lastSummary: string | null;
+}
+
+export interface DailyAuctionState {
+  itemTitle: string;
+  backId: CardBackId;
+  currentBidRub: number;
+  userBidsCount: number;
+  won: boolean;
+}
+
+export interface ClubDailyEvent {
+  id: string;
+  title: string;
+  badge: string;
+  accent: string;
+}
+
+export const CLUB_DAILY_EVENTS: ClubDailyEvent[] = [
+  { id: 'highroller-div', title: 'Хайроллер-вечер: дивиденды по долям ×2', badge: '×2 Доли', accent: '#C89F53' },
+  { id: 'fx-surge', title: 'Курс USD/RUB: волатильность +4.2% за сессию', badge: '+4.2%', accent: '#2E7D5B' },
+  { id: 'hermitage-open', title: 'Открыт доступ: Салон «Эрмитаж» (бонус +5%)', badge: 'Лига II', accent: '#C89F53' },
+];
+
+function createIdleSitGo(buyInRub = 2500): SitGoTournamentState {
+  return {
+    active: false,
+    buyInRub,
+    prizePoolRub: Math.round(buyInRub * 7.2),
+    stage: 'idle',
+    qf: [
+      { p1: 'Вы', p2: 'Граф Орлов', winner: null },
+      { p1: 'Княгиня Вера', p2: 'Виктор', winner: null },
+      { p1: 'Елена', p2: 'Марк', winner: null },
+      { p1: 'Барон', p2: 'София', winner: null },
+    ],
+    sf: [
+      { p1: 'Победитель QF1', p2: 'Победитель QF2', winner: null },
+      { p1: 'Победитель QF3', p2: 'Победитель QF4', winner: null },
+    ],
+    finalMatch: { p1: 'Финалист 1', p2: 'Финалист 2', winner: null },
+    lastSummary: null,
+  };
+}
+
 export interface EconomyState {
   accountMode: AccountMode;
   selectedLeagueId: string;
@@ -146,6 +215,8 @@ export interface EconomyState {
   usd: number;         // Career Dollars ($)
   vaultChips: number;
   vaultRub: number;
+  autoVaultEnabled: boolean;
+  lastVaultYieldDate: string | null;
   rakebackChips: number;
   rakebackRub: number;
   debtRub: number;             // Active Club Credit debt
@@ -158,6 +229,8 @@ export interface EconomyState {
   ownedAssets: ClubAssetId[];
   contracts: ClubContract[];
   cupRun: CupRunState;
+  sitGo: SitGoTournamentState;
+  dailyAuction: DailyAuctionState;
   cupsWon: number;
   xp: number;
   handsPlayed: number;
@@ -174,6 +247,8 @@ export interface EconomyState {
   fourColorDeck: boolean;
   theme: ThemeMode;
   soundEnabled: boolean;
+  ambientMode: AmbientMode;
+  ambientVolume: number;
   ledger: LedgerEntry[];
 }
 
@@ -209,7 +284,9 @@ const INITIAL_STATE: EconomyState = {
   rub: 5000,
   usd: 50,
   vaultChips: 500,
-  vaultRub: 1500,
+  vaultRub: 2500,
+  autoVaultEnabled: true,
+  lastVaultYieldDate: null,
   rakebackChips: 0,
   rakebackRub: 0,
   debtRub: 0,
@@ -222,6 +299,14 @@ const INITIAL_STATE: EconomyState = {
   ownedAssets: [],
   contracts: generateFreshContracts(0),
   cupRun: { active: false, buyIn: 500, account: 'real_rub', wins: 0, losses: 0 },
+  sitGo: createIdleSitGo(2500),
+  dailyAuction: {
+    itemTitle: 'Имперский Гильош • 1 из 10',
+    backId: 'obsidian-gold',
+    currentBidRub: 4500,
+    userBidsCount: 0,
+    won: false,
+  },
   cupsWon: 0,
   xp: 120,
   handsPlayed: 0,
@@ -238,6 +323,8 @@ const INITIAL_STATE: EconomyState = {
   fourColorDeck: false,
   theme: 'baize',
   soundEnabled: true,
+  ambientMode: 'off',
+  ambientVolume: 0.3,
   ledger: [
     {
       id: 'init-1',
@@ -326,6 +413,14 @@ interface EconomyContextValue {
   setIndexLocale: (locale: IndexLocale) => void;
   setFourColorDeck: (enabled: boolean) => void;
   toggleSound: () => void;
+  setAmbientMode: (mode: AmbientMode) => void;
+  setAmbientVolume: (vol: number) => void;
+  toggleAutoVault: () => void;
+  claimVaultDailyYield: () => { ok: boolean; amount?: number; reason?: string };
+  placeAuctionBid: () => { ok: boolean; won?: boolean; message: string };
+  enterSitGo: (buyInRub: number) => { ok: boolean; reason?: string };
+  playSitGoMatch: (playerWon: boolean, summary: string) => void;
+  resetSitGo: () => void;
   canAfford: (amount: number, mode?: AccountMode) => boolean;
   placeWager: (amount: number, gameTitle: string, mode?: AccountMode) => boolean;
   settlePayout: (payout: number, wager: number, gameTitle: string, outcomeLabel: string, mode?: AccountMode) => void;
@@ -361,6 +456,8 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ...parsed,
           contracts: parsed.contracts?.length ? parsed.contracts : INITIAL_STATE.contracts,
           cupRun: parsed.cupRun ?? INITIAL_STATE.cupRun,
+          sitGo: parsed.sitGo ?? INITIAL_STATE.sitGo,
+          dailyAuction: parsed.dailyAuction ?? INITIAL_STATE.dailyAuction,
           usdRateHistory: parsed.usdRateHistory?.length ? parsed.usdRateHistory : INITIAL_STATE.usdRateHistory,
           ownedAssets: parsed.ownedAssets ?? [],
         };
@@ -380,13 +477,18 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [state]);
 
   useEffect(() => {
-    foley.enabled = state.soundEnabled;
+    foley.syncEnabled(state.soundEnabled);
   }, [state.soundEnabled]);
+
+  useEffect(() => {
+    foley.setAmbient(state.ambientMode, state.ambientVolume);
+  }, [state.ambientMode, state.ambientVolume]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', state.theme);
     document.documentElement.setAttribute('data-felt', state.equippedFelt);
-  }, [state.theme, state.equippedFelt]);
+    document.documentElement.setAttribute('data-league', state.selectedLeagueId);
+  }, [state.theme, state.equippedFelt, state.selectedLeagueId]);
 
   const vipTier = useMemo(() => getVipTier(state.xp), [state.xp]);
   const playerLevel = useMemo(() => getPlayerLevel(state.xp), [state.xp]);
@@ -451,8 +553,13 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         reason: `Требуется Уровень ${target.minPlayerLevel} или банкролл ${target.minRubBankroll.toLocaleString('ru-RU')} ₽`,
       };
     }
-    foley.tap();
-    setState((s) => ({ ...s, selectedLeagueId: leagueId }));
+    foley.chipStackClink(2);
+    setState((s) => ({
+      ...s,
+      selectedLeagueId: leagueId,
+      equippedFelt: target.hallFelt,
+      ownedFelts: s.ownedFelts.includes(target.hallFelt) ? s.ownedFelts : [...s.ownedFelts, target.hallFelt],
+    }));
     return { ok: true };
   };
 
@@ -474,10 +581,213 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const toggleSound = () => {
     setState((s) => {
       const next = !s.soundEnabled;
-      foley.enabled = next;
+      foley.syncEnabled(next);
       if (next) foley.tap();
       return { ...s, soundEnabled: next };
     });
+  };
+
+  const setAmbientMode = (ambientMode: AmbientMode) => {
+    foley.tap();
+    setState((s) => ({ ...s, ambientMode, soundEnabled: ambientMode !== 'off' ? true : s.soundEnabled }));
+  };
+
+  const setAmbientVolume = (ambientVolume: number) => {
+    setState((s) => ({ ...s, ambientVolume: Math.max(0.05, Math.min(1, ambientVolume)) }));
+  };
+
+  const toggleAutoVault = () => {
+    foley.vaultLock();
+    setState((s) => ({ ...s, autoVaultEnabled: !s.autoVaultEnabled }));
+  };
+
+  const claimVaultDailyYield = (): { ok: boolean; amount?: number; reason?: string } => {
+    const cur = new Date().toISOString().slice(0, 10);
+    if (state.lastVaultYieldDate === cur) {
+      return { ok: false, reason: 'Процент +1.5% за сегодня уже начислен' };
+    }
+    if (state.vaultRub < 100) {
+      return { ok: false, reason: 'Положите в сейф от 100 ₽ для начисления процентов' };
+    }
+    const yieldRub = Math.max(15, Math.round(state.vaultRub * 0.015));
+    foley.winChime();
+    setState((s) => ({
+      ...s,
+      vaultRub: s.vaultRub + yieldRub,
+      lastVaultYieldDate: cur,
+      ledger: addLedger(s.ledger, 'Процент по Сейфу (+1.5%)', 'Ежедневная капитализация', yieldRub, 'real_rub'),
+    }));
+    return { ok: true, amount: yieldRub };
+  };
+
+  const placeAuctionBid = (): { ok: boolean; won?: boolean; message: string } => {
+    if (state.dailyAuction.won) {
+      return { ok: false, message: 'Лот дня уже выкуплен в вашу коллекцию' };
+    }
+    const nextBid = state.dailyAuction.currentBidRub + 500;
+    if (state.rub < nextBid) {
+      return { ok: false, message: `Недостаточно средств для ставки ${nextBid.toLocaleString('ru-RU')} ₽` };
+    }
+    const willWin = state.dailyAuction.userBidsCount >= 1;
+    foley.chipStackClink(3);
+    if (willWin) {
+      foley.winChime();
+      setState((s) => ({
+        ...s,
+        rub: s.rub - nextBid,
+        xp: s.xp + 420,
+        ownedBacks: s.ownedBacks.includes(s.dailyAuction.backId)
+          ? s.ownedBacks
+          : [...s.ownedBacks, s.dailyAuction.backId],
+        equippedBack: s.dailyAuction.backId,
+        dailyAuction: {
+          ...s.dailyAuction,
+          currentBidRub: nextBid,
+          userBidsCount: s.dailyAuction.userBidsCount + 1,
+          won: true,
+        },
+        ledger: addLedger(s.ledger, 'Выигран аукцион дня', s.dailyAuction.itemTitle, -nextBid, 'real_rub'),
+      }));
+      return { ok: true, won: true, message: `Молот ударил! Рубашка «${state.dailyAuction.itemTitle}» ваша.` };
+    } else {
+      // Rival counter-bids cleanly so auction feels alive
+      setState((s) => ({
+        ...s,
+        dailyAuction: {
+          ...s.dailyAuction,
+          currentBidRub: nextBid + 500,
+          userBidsCount: s.dailyAuction.userBidsCount + 1,
+        },
+      }));
+      return {
+        ok: true,
+        won: false,
+        message: `Ставка принята, но Барон перебил на ${(nextBid + 500).toLocaleString('ru-RU')} ₽! Сделайте финальный шаг.`,
+      };
+    }
+  };
+
+  const enterSitGo = (buyInRub: number): { ok: boolean; reason?: string } => {
+    if (state.sitGo.active) return { ok: false, reason: 'Турнир уже идёт' };
+    if (state.rub < buyInRub) {
+      return { ok: false, reason: `Требуется бай-ин ${buyInRub.toLocaleString('ru-RU')} ₽` };
+    }
+    foley.chipStackClink(4);
+    const fresh = createIdleSitGo(buyInRub);
+    fresh.active = true;
+    fresh.stage = 'qf';
+    setState((s) => ({
+      ...s,
+      rub: s.rub - buyInRub,
+      sitGo: fresh,
+      ledger: addLedger(s.ledger, 'Вход в Кубок Sit & Go (8 игроков)', `Призовой фонд ${fresh.prizePoolRub.toLocaleString('ru-RU')} ₽`, -buyInRub, 'real_rub'),
+    }));
+    return { ok: true };
+  };
+
+  const playSitGoMatch = (playerWon: boolean, summary: string) => {
+    setState((s) => {
+      const sg = s.sitGo;
+      if (!sg.active) return s;
+
+      const pickAi = (a: string, b: string) => (Math.random() < 0.52 ? a : b);
+
+      if (sg.stage === 'qf') {
+        const qf: [SitGoMatch, SitGoMatch, SitGoMatch, SitGoMatch] = [
+          { ...sg.qf[0], winner: playerWon ? 'Вы' : sg.qf[0].p2 },
+          { ...sg.qf[1], winner: pickAi(sg.qf[1].p1, sg.qf[1].p2) },
+          { ...sg.qf[2], winner: pickAi(sg.qf[2].p1, sg.qf[2].p2) },
+          { ...sg.qf[3], winner: pickAi(sg.qf[3].p1, sg.qf[3].p2) },
+        ];
+        const sf: [SitGoMatch, SitGoMatch] = [
+          { p1: qf[0].winner!, p2: qf[1].winner!, winner: null },
+          { p1: qf[2].winner!, p2: qf[3].winner!, winner: null },
+        ];
+        return {
+          ...s,
+          xp: s.xp + (playerWon ? 160 : 50),
+          sitGo: {
+            ...sg,
+            qf,
+            sf,
+            active: playerWon,
+            stage: playerWon ? 'sf' : 'eliminated',
+            lastSummary: summary,
+          },
+        };
+      }
+
+      if (sg.stage === 'sf') {
+        const sf: [SitGoMatch, SitGoMatch] = [
+          { ...sg.sf[0], winner: playerWon ? 'Вы' : sg.sf[0].p2 },
+          { ...sg.sf[1], winner: pickAi(sg.sf[1].p1, sg.sf[1].p2) },
+        ];
+        const finalMatch: SitGoMatch = { p1: sf[0].winner!, p2: sf[1].winner!, winner: null };
+        const bronzePrize = playerWon ? 0 : Math.round(sg.buyInRub * 0.5);
+        return {
+          ...s,
+          rub: s.rub + bronzePrize,
+          xp: s.xp + (playerWon ? 240 : 90),
+          sitGo: {
+            ...sg,
+            sf,
+            finalMatch,
+            active: playerWon,
+            stage: playerWon ? 'final' : 'eliminated',
+            lastSummary: summary,
+          },
+          ledger:
+            bronzePrize > 0
+              ? addLedger(s.ledger, 'Полуфинал Sit & Go', 'Возврат призовых 3–4 места', bronzePrize, 'real_rub')
+              : s.ledger,
+        };
+      }
+
+      if (sg.stage === 'final') {
+        const finalMatch: SitGoMatch = { ...sg.finalMatch, winner: playerWon ? 'Вы' : sg.finalMatch.p2 };
+        const prize = playerWon ? sg.prizePoolRub : Math.round(sg.buyInRub * 1.8);
+        const nextCups = playerWon ? s.cupsWon + 1 : s.cupsWon;
+        const nextBacks: CardBackId[] =
+          playerWon && !s.ownedBacks.includes('obsidian-gold')
+            ? [...s.ownedBacks, 'obsidian-gold']
+            : s.ownedBacks;
+        const nextAssets: ClubAssetId[] =
+          playerWon && nextCups >= 2 && !s.ownedAssets.includes('vip-key')
+            ? [...s.ownedAssets, 'vip-key']
+            : s.ownedAssets;
+
+        if (playerWon) foley.winChime();
+        return {
+          ...s,
+          rub: s.rub + prize,
+          cupsWon: nextCups,
+          xp: s.xp + (playerWon ? 600 : 200),
+          ownedBacks: nextBacks,
+          ownedAssets: nextAssets,
+          sitGo: {
+            ...sg,
+            finalMatch,
+            active: false,
+            stage: playerWon ? 'champion' : 'eliminated',
+            lastSummary: summary,
+          },
+          ledger: addLedger(
+            s.ledger,
+            playerWon ? 'ЧЕМПИОН КУБКА SIT & GO!' : 'Финалист Кубка Sit & Go (2-е место)',
+            summary,
+            prize,
+            'real_rub'
+          ),
+        };
+      }
+
+      return s;
+    });
+  };
+
+  const resetSitGo = () => {
+    foley.tap();
+    setState((s) => ({ ...s, sitGo: createIdleSitGo(s.sitGo.buyInRub) }));
   };
 
   const canAfford = (amount: number, mode = state.accountMode): boolean => {
@@ -552,6 +862,17 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
       }
 
+      // 2b. Tilt-Protection Auto-Vault (20% of net RUB profit > 200 ₽ saved to Vault)
+      if (won && mode === 'real_rub' && s.autoVaultEnabled) {
+        const netGain = Math.max(0, adjustedPayout - wager);
+        if (netGain >= 200) {
+          const vaultSlice = Math.round(netGain * 0.2);
+          adjustedPayout -= vaultSlice;
+          next.vaultRub = Math.round(next.vaultRub + vaultSlice);
+          details.push(`Авто-сейф +${vaultSlice} ₽`);
+        }
+      }
+
       if (adjustedPayout > 0) {
         if (mode === 'virtual') next.chips = Math.round(s.chips + adjustedPayout);
         else if (mode === 'real_rub') next.rub = Math.round(s.rub + adjustedPayout);
@@ -581,9 +902,9 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         else next.rakebackRub = Math.round(s.rakebackRub + loss * s.usdRate * rbRate);
       }
 
-      // 5. Passive House Share Dividends & Savings Vault Compound Yield
+      // 5. Passive House Share Dividends (×2 High-Roller Event!) & Savings Vault Compound Yield
       if (s.houseShares > 0) {
-        const mult = s.ownedAssets.includes('treasurer-patent') ? 1.5 : 1;
+        const mult = (s.ownedAssets.includes('treasurer-patent') ? 1.5 : 1) * 2;
         next.unclaimedDividendsRub = Math.round(s.unclaimedDividendsRub + s.houseShares * 75 * mult);
       }
       if (next.handsPlayed % 3 === 0) {
@@ -610,6 +931,17 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       // 8. Knockout Cup Progression (3 wins before 2 losses = ×4.8 Cup Prize!)
       let l = s.ledger;
+      // 2b. Tilt-Protection Auto-Vault (20% of net RUB profit > 200 ₽ saved to Vault)
+      if (won && mode === 'real_rub' && s.autoVaultEnabled) {
+        const netGain = Math.max(0, adjustedPayout - wager);
+        if (netGain >= 200) {
+          const vaultSlice = Math.round(netGain * 0.2);
+          adjustedPayout -= vaultSlice;
+          next.vaultRub = Math.round(next.vaultRub + vaultSlice);
+          details.push(`Авто-сейф +${vaultSlice} ₽`);
+        }
+      }
+
       if (adjustedPayout > 0) {
         l = addLedger(
           l,
@@ -1008,6 +1340,14 @@ export const EconomyProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setIndexLocale,
         setFourColorDeck,
         toggleSound,
+        setAmbientMode,
+        setAmbientVolume,
+        toggleAutoVault,
+        claimVaultDailyYield,
+        placeAuctionBid,
+        enterSitGo,
+        playSitGoMatch,
+        resetSitGo,
         canAfford,
         placeWager,
         settlePayout,

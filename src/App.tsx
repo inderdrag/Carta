@@ -24,6 +24,9 @@ import {
 } from './components/icons/Icons';
 import { CartaWalletModal } from './components/wallet/CartaWalletModal';
 import { DeckAtelierModal } from './components/atelier/DeckAtelierModal';
+import { VaultMarketModal } from './components/club/VaultMarketModal';
+import { SitGoTournamentModal } from './components/club/SitGoTournamentModal';
+import { AmbientMode } from './core/audio';
 import { RussianClassicsGames } from './games/RussianClassicsGames';
 import { CasinoAndPokerGames } from './games/CasinoAndPokerGames';
 import { TrickTakingGames } from './games/TrickTakingGames';
@@ -223,6 +226,8 @@ export const App: React.FC = () => {
     setAccountMode,
     setTheme,
     toggleSound,
+    setAmbientMode,
+    setAmbientVolume,
   } = useEconomy();
 
   const [activeGameId, setActiveGameId] = useState<GameId | null>(null);
@@ -230,6 +235,9 @@ export const App: React.FC = () => {
   const [search, setSearch] = useState('');
   const [walletOpen, setWalletOpen] = useState(false);
   const [atelierOpen, setAtelierOpen] = useState(false);
+  const [vaultOpen, setVaultOpen] = useState(false);
+  const [sitGoOpen, setSitGoOpen] = useState(false);
+  const [audioMenuOpen, setAudioMenuOpen] = useState(false);
   const [rulesGame, setRulesGame] = useState<GameSpec | null>(null);
 
   const activeGame = useMemo(
@@ -260,6 +268,29 @@ export const App: React.FC = () => {
       for (const b of backs) {
         const img = new Image();
         img.src = `./cards/backs/${b}.png`;
+      }
+      const v3Preloads = [
+        './v3/textures/felt-emerald.jpg',
+        './v3/textures/felt-burgundy.jpg',
+        './v3/textures/felt-navy.jpg',
+        './v3/textures/felt-obsidian.jpg',
+        './v3/textures/rail-walnut.jpg',
+        './v3/chips/chip-100.png',
+        './v3/chips/chip-500.png',
+        './v3/chips/chip-1000.png',
+        './v3/chips/chip-5000.png',
+        './v3/markers/marker-d.png',
+        './v3/markers/marker-sb.png',
+        './v3/markers/marker-bb.png',
+        './v3/markers/marker-allin.png',
+        './v3/avatars/orlov.png',
+        './v3/avatars/vera.png',
+        './v3/avatars/victor.png',
+        './v3/avatars/elena.png',
+      ];
+      for (const src of v3Preloads) {
+        const img = new Image();
+        img.src = src;
       }
     }, 120);
     return () => window.clearTimeout(timer);
@@ -424,9 +455,40 @@ export const App: React.FC = () => {
               className="apple-btn"
               onClick={() => {
                 foley.tap();
+                setSitGoOpen(true);
+              }}
+              style={{
+                padding: '0.32rem 0.82rem',
+                fontSize: '0.79rem',
+                borderColor: state.sitGo.active ? 'rgba(200, 159, 83, 0.7)' : undefined,
+                color: state.sitGo.active ? '#E5C375' : undefined,
+              }}
+              title="Турнир Кубок Carta (Sit & Go на 8 игроков)"
+            >
+              Кубок{state.sitGo.active ? ' • Live' : ''}
+            </button>
+
+            <button
+              type="button"
+              className="apple-btn"
+              onClick={() => {
+                foley.tap();
+                setVaultOpen(true);
+              }}
+              style={{ padding: '0.32rem 0.82rem', fontSize: '0.79rem' }}
+              title="Клубный Сейф и События дня"
+            >
+              Сейф
+            </button>
+
+            <button
+              type="button"
+              className="apple-btn"
+              onClick={() => {
+                foley.tap();
                 setAtelierOpen(true);
               }}
-              style={{ padding: '0.32rem 0.9rem', fontSize: '0.8rem' }}
+              style={{ padding: '0.32rem 0.86rem', fontSize: '0.79rem' }}
             >
               Колода
             </button>
@@ -458,16 +520,115 @@ export const App: React.FC = () => {
               {state.theme === 'ivory' ? <IconSun size={15} color="var(--fg-secondary)" /> : <IconMoon size={15} color="var(--fg-secondary)" />}
             </button>
 
-            <button
-              type="button"
-              className="apple-btn"
-              onClick={toggleSound}
-              style={{ width: 32, height: 32, padding: 0 }}
-              aria-label="Переключить звук"
-              title="Звук"
-            >
-              {state.soundEnabled ? <IconVolumeOn size={15} color="var(--fg-secondary)" /> : <IconVolumeOff size={15} color="var(--fg-secondary)" />}
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="apple-btn"
+                onClick={() => {
+                  foley.tap();
+                  setAudioMenuOpen((v) => !v);
+                }}
+                style={{
+                  width: 32,
+                  height: 32,
+                  padding: 0,
+                  borderColor: state.ambientMode !== 'off' ? 'rgba(200, 159, 83, 0.65)' : undefined,
+                }}
+                aria-label="Звук и атмосфера клуба"
+                title="Звук и атмосфера клуба"
+              >
+                {state.soundEnabled ? <IconVolumeOn size={15} color={state.ambientMode !== 'off' ? '#C89F53' : 'var(--fg-secondary)'} /> : <IconVolumeOff size={15} color="var(--fg-secondary)" />}
+              </button>
+
+              <AnimatePresence>
+                {audioMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.96 }}
+                    transition={{ duration: 0.14 }}
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 8px)',
+                      right: 0,
+                      width: 244,
+                      padding: '0.85rem',
+                      borderRadius: 16,
+                      background: 'rgba(14, 31, 24, 0.97)',
+                      border: '1px solid rgba(200, 159, 83, 0.35)',
+                      boxShadow: '0 22px 48px rgba(0, 0, 0, 0.65)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.7rem',
+                      zIndex: 180,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#FAF6EE' }}>Звуки карт и фишек</span>
+                      <button
+                        type="button"
+                        className="apple-btn"
+                        onClick={toggleSound}
+                        style={{ padding: '2px 10px', fontSize: '0.72rem' }}
+                      >
+                        {state.soundEnabled ? 'Вкл' : 'Выкл'}
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <span style={{ fontSize: '0.72rem', color: '#A1AEA6' }}>Атмосфера салона</span>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem' }}>
+                        {(
+                          [
+                            { id: 'off', label: 'Тишина' },
+                            { id: 'jazz', label: 'Тихий джаз' },
+                            { id: 'fireplace', label: 'Камин' },
+                            { id: 'rain', label: 'Дождь' },
+                          ] as { id: AmbientMode; label: string }[]
+                        ).map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setAmbientMode(m.id)}
+                            style={{
+                              padding: '0.35rem 0.55rem',
+                              borderRadius: 10,
+                              border: state.ambientMode === m.id ? '1px solid #C89F53' : '1px solid #27332D',
+                              background: state.ambientMode === m.id ? 'rgba(200, 159, 83, 0.16)' : '#13261E',
+                              color: state.ambientMode === m.id ? '#E5C375' : '#FAF6EE',
+                              fontSize: '0.74rem',
+                              fontWeight: 500,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {state.ambientMode !== 'off' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#A1AEA6' }}>
+                          <span>Громкость фона</span>
+                          <span className="font-mono">{Math.round(state.ambientVolume * 100)}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          className="raise-slider"
+                          min={0.05}
+                          max={1}
+                          step={0.05}
+                          value={state.ambientVolume}
+                          onChange={(e) => setAmbientVolume(Number(e.target.value))}
+                          style={{ width: '100%' }}
+                        />
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </header>
@@ -579,6 +740,8 @@ export const App: React.FC = () => {
 
       <CartaWalletModal open={walletOpen} onClose={() => setWalletOpen(false)} />
       <DeckAtelierModal open={atelierOpen} onClose={() => setAtelierOpen(false)} />
+      <VaultMarketModal open={vaultOpen} onClose={() => setVaultOpen(false)} />
+      <SitGoTournamentModal open={sitGoOpen} onClose={() => setSitGoOpen(false)} />
 
       <AnimatePresence>
         {rulesGame && (

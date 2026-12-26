@@ -14,6 +14,7 @@ import { formatMoney, useEconomy } from '../core/economy';
 import { foley } from '../core/audio';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard } from '../components/cards/PlayingCard';
+import { OpponentAvatar } from '../components/table/TableRealism';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 import {
   IconCheck,
@@ -1080,7 +1081,15 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
                   transition: 'all 180ms ease',
                 }}
               >
-                <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+                  <OpponentAvatar
+                    name={THOUSAND_PLAYERS[seat]}
+                    size={42}
+                    active={isTurn}
+                    thinking={isTurn}
+                    reaction={marriageBanner?.seat === seat ? `Марьяж +${marriageBanner.points}!` : null}
+                  />
+                  <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     <strong style={{ fontSize: '0.88rem', color: '#FAF6EE' }}>
                       {THOUSAND_PLAYERS[seat]}
@@ -1133,6 +1142,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
                     {marriageScores[seat] > 0 && (
                       <span style={{ color: '#F5DFA8' }}>Марьяж +{marriageScores[seat]}</span>
                     )}
+                  </div>
                   </div>
                 </div>
 

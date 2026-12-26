@@ -13,19 +13,32 @@ import { foley } from '../core/audio';
 import { formatMoney, useEconomy } from '../core/economy';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard, getScaledCardDims, useCardViewportScale } from '../components/cards/PlayingCard';
+import { ClayChipStack, OpponentAvatar, PokerMarker } from '../components/table/TableRealism';
 import { IconCheck, IconRefresh, SuitPip } from '../components/icons/Icons';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 
-/* Neat Stacked 3D Clay Chips SVG from Stitch carta_21 & carta_6 */
-const ClayChipStackSvg: React.FC<{ size?: number }> = ({ size = 44 }) => (
-  <svg width={size} height={Math.round(size * 1.15)} viewBox="0 0 48 56" fill="none" aria-hidden="true">
-    <ellipse cx="24" cy="46" rx="18" ry="6.5" fill="#16171A" stroke="#C89F53" strokeWidth="1.5" />
-    <ellipse cx="24" cy="39" rx="18" ry="6.5" fill="#C8232C" stroke="#FAF6EE" strokeWidth="1.5" />
-    <ellipse cx="24" cy="32" rx="18" ry="6.5" fill="#16171A" stroke="#C89F53" strokeWidth="1.5" />
-    <ellipse cx="24" cy="25" rx="18" ry="6.5" fill="#C89F53" stroke="#FAF6EE" strokeWidth="1.5" />
-    <ellipse cx="24" cy="25" rx="10" ry="3.5" fill="#123527" stroke="#FAF6EE" strokeWidth="1" strokeDasharray="3 2" />
-  </svg>
-);
+function evaluatePerfectPairs(c1: Card, c2: Card): { mult: number; label: string } | null {
+  if (c1.rank !== c2.rank) return null;
+  if (c1.suit === c2.suit) return { mult: 25, label: 'Идеальная пара ×25' };
+  if (isRedSuit(c1.suit) === isRedSuit(c2.suit)) return { mult: 12, label: 'Цветная пара ×12' };
+  return { mult: 6, label: 'Пара ×6' };
+}
+
+function evaluate21Plus3(p1: Card, p2: Card, dUp: Card): { mult: number; label: string } | null {
+  const cards = [p1, p2, dUp];
+  const sameSuit = cards[0].suit === cards[1].suit && cards[1].suit === cards[2].suit;
+  const sameRank = cards[0].rank === cards[1].rank && cards[1].rank === cards[2].rank;
+  const sorted = [...cards].map((c) => c.rank).sort((a, b) => a - b);
+  const isStraight =
+    (sorted[1] === sorted[0] + 1 && sorted[2] === sorted[1] + 1) ||
+    (sorted[0] === 2 && sorted[1] === 3 && sorted[2] === 14);
+  if (sameRank && sameSuit) return { mult: 40, label: '21+3 Трипс масти ×40' };
+  if (isStraight && sameSuit) return { mult: 30, label: '21+3 Стрит-Флеш ×30' };
+  if (sameRank) return { mult: 20, label: '21+3 Тройка ×20' };
+  if (isStraight) return { mult: 10, label: '21+3 Стрит ×10' };
+  if (sameSuit) return { mult: 5, label: '21+3 Флеш ×5' };
+  return null;
+}
 
 /* ==========================================================================
    STITCH SCREEN 4 (`carta_21`): БЛЭКДЖЕК 21 И РУССКОЕ ОЧКО
@@ -85,14 +98,27 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
   const [activeBoxIdx, setActiveBoxIdx] = useState(0);
   const [phase, setPhase] = useState<'betting' | 'playing' | 'resolved'>('betting');
   const [banner, setBanner] = useState<string>('');
+  const [sideBetPairs, setSideBetPairs] = useState(false);
+  const [sideBet213, setSideBet213] = useState(false);
+  const [sideBetNote, setSideBetNote] = useState<string | null>(null);
+  const [insuranceWager, setInsuranceWager] = useState(0);
 
   const gameTitle = variant === 'ochko' ? 'Русское Очко 21' : 'Блэкджек 21';
 
   const dealHand = () => {
+    const sideCost = (sideBetPairs ? Math.max(25, Math.round(stake * 0.25)) : 0) + (sideBet213 ? Math.max(25, Math.round(stake * 0.25)) : 0);
+    if (!canAfford(stake + sideCost)) {
+      setBanner('Недостаточно средств — пополните счёт в кошельке');
+      return;
+    }
     if (!placeWager(stake, gameTitle)) {
       setBanner('Недостаточно средств — пополните счёт в кошельке');
       return;
     }
+    if (sideCost > 0) {
+      placeWager(sideCost, `${gameTitle} Side-Bets`);
+    }
+    foley.chipStackClink(3);
     foley.shuffle();
     const curShoe = shoe.length < 18 ? (variant === 'ochko' ? shuffleCards(createDeck('36')) : createShoe(4, '52')) : [...shoe];
     const p1 = curShoe.shift()!;
@@ -104,6 +130,32 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
     const dCards = [d1, d2];
     setShoe(curShoe);
     setDealer(dCards);
+    setInsuranceWager(0);
+
+    // Evaluate optional Blackjack Side-Bets (Perfect Pairs & 21+3)
+    const sideHits: string[] = [];
+    let sidePayoutTotal = 0;
+    const unitSide = Math.max(25, Math.round(stake * 0.25));
+    if (sideBetPairs) {
+      const pp = evaluatePerfectPairs(p1, p2);
+      if (pp) {
+        sidePayoutTotal += unitSide * (pp.mult + 1);
+        sideHits.push(pp.label);
+      }
+    }
+    if (sideBet213) {
+      const r213 = evaluate21Plus3(p1, p2, d1);
+      if (r213) {
+        sidePayoutTotal += unitSide * (r213.mult + 1);
+        sideHits.push(r213.label);
+      }
+    }
+    if (sidePayoutTotal > 0) {
+      settlePayout(sidePayoutTotal, sideCost, `${gameTitle} Side-Bet`, sideHits.join(' + '));
+      setSideBetNote(`${sideHits.join(' • ')} (+${formatMoney(sidePayoutTotal, state.accountMode)})`);
+    } else {
+      setSideBetNote(null);
+    }
 
     const pScore = scoreBjHand(pCards, variant);
     const dScore = scoreBjHand(dCards, variant);
@@ -161,14 +213,37 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
 
     setBoxes(evaluated);
     setPhase('resolved');
+
+    // Settle Insurance (2:1 if dealer got natural 21!)
+    const dealerNaturalBj = d.length === 2 && dTotal === 21;
+    let insText = '';
+    if (insuranceWager > 0) {
+      if (dealerNaturalBj) {
+        const insPay = insuranceWager * 3;
+        settlePayout(insPay, insuranceWager, `${gameTitle} Страховка`, 'Страховка сработала 2:1');
+        insText = ` • Страховка +${formatMoney(insPay, state.accountMode)}`;
+      } else {
+        settlePayout(0, insuranceWager, `${gameTitle} Страховка`, 'Дилер без Блэкджека');
+      }
+    }
+
     settlePayout(totalPayout, totalWager, gameTitle, totalPayout > totalWager ? 'Победа' : totalPayout === totalWager ? 'Возврат' : 'Проигрыш');
     setBanner(
-      totalPayout > totalWager
+      (totalPayout > totalWager
         ? `Выигрыш ${formatMoney(totalPayout, state.accountMode)}`
         : totalPayout === totalWager
           ? 'Ничья — возврат ставки'
-          : `У дилера ${dTotal}`
+          : `У дилера ${dTotal}`) + insText
     );
+  };
+
+  const handleInsurance = () => {
+    if (phase !== 'playing' || insuranceWager > 0 || dealer[0]?.rank !== 14) return;
+    const insCost = Math.max(25, Math.round(stake * 0.5));
+    if (!placeWager(insCost, `${gameTitle} Страховка`)) return;
+    foley.chipStackClink(2);
+    setInsuranceWager(insCost);
+    setBanner(`Страховка активна (${formatMoney(insCost, state.accountMode)} • 2:1 при 21 у дилера)`);
   };
 
   const advanceOrFinish = (updated: BjBox[], curShoe: Card[], idx: number) => {
@@ -367,6 +442,22 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
               </textPath>
             </text>
           </svg>
+          {sideBetNote && (
+            <div
+              style={{
+                padding: '3px 14px',
+                borderRadius: 9999,
+                background: 'rgba(200, 159, 83, 0.2)',
+                border: '1px solid rgba(200, 159, 83, 0.55)',
+                color: '#E5C375',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                marginBottom: 4,
+              }}
+            >
+              {sideBetNote}
+            </div>
+          )}
           {banner && (
             <div style={{ fontSize: '0.86rem', color: '#FAF6EE', fontWeight: 500, marginTop: -6 }}>
               {banner}
@@ -445,12 +536,12 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                    <ClayChipStackSvg />
-                    <span className="font-mono tabular" style={{ fontSize: '0.76rem', color: 'rgba(250,246,238,0.9)' }}>
-                      {formatMoney(box.wager, state.accountMode)}
-                    </span>
-                  </div>
+                  <ClayChipStack
+                    amount={box.wager}
+                    chipSize={36}
+                    flyFrom="bottom"
+                    label={formatMoney(box.wager, state.accountMode)}
+                  />
                 </div>
               );
             })
@@ -476,11 +567,54 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
           }}
         >
           {phase !== 'playing' ? (
-            <button type="button" className="apple-btn apple-btn-brass" style={{ padding: '0.5rem 1.6rem' }} onClick={dealHand}>
-              Раздать ({formatMoney(stake, state.accountMode)})
-            </button>
+            <>
+              <button
+                type="button"
+                className="apple-btn"
+                onClick={() => {
+                  foley.tap();
+                  setSideBetPairs((v) => !v);
+                }}
+                style={{
+                  padding: '0.44rem 0.95rem',
+                  fontSize: '0.76rem',
+                  borderColor: sideBetPairs ? '#C89F53' : undefined,
+                  color: sideBetPairs ? '#E5C375' : '#A1AEA6',
+                  background: sideBetPairs ? 'rgba(200, 159, 83, 0.16)' : undefined,
+                }}
+                title="Доп. ставка 25% — выплата до ×25 за идеальную пару"
+              >
+                Пары (×25) {sideBetPairs ? '✓' : ''}
+              </button>
+              <button
+                type="button"
+                className="apple-btn"
+                onClick={() => {
+                  foley.tap();
+                  setSideBet213((v) => !v);
+                }}
+                style={{
+                  padding: '0.44rem 0.95rem',
+                  fontSize: '0.76rem',
+                  borderColor: sideBet213 ? '#C89F53' : undefined,
+                  color: sideBet213 ? '#E5C375' : '#A1AEA6',
+                  background: sideBet213 ? 'rgba(200, 159, 83, 0.16)' : undefined,
+                }}
+                title="Доп. ставка 25% — покерная комбинация ваших 2 карт + карты дилера (до ×40)"
+              >
+                21+3 (×40) {sideBet213 ? '✓' : ''}
+              </button>
+              <button type="button" className="apple-btn apple-btn-brass" style={{ padding: '0.5rem 1.65rem' }} onClick={dealHand}>
+                Раздать ({formatMoney(stake, state.accountMode)})
+              </button>
+            </>
           ) : (
             <>
+              {dealer[0]?.rank === 14 && insuranceWager === 0 && boxes.length === 1 && currentBox?.cards.length === 2 && canAfford(Math.max(25, Math.round(stake * 0.5))) && (
+                <button type="button" className="apple-btn" style={{ padding: '0.48rem 1.1rem', borderColor: '#C89F53', color: '#E5C375' }} onClick={handleInsurance}>
+                  Страховка 2:1
+                </button>
+              )}
               <button type="button" className="apple-btn apple-btn-emerald" style={{ padding: '0.48rem 1.35rem' }} onClick={handleHit}>
                 Ещё
               </button>
@@ -523,38 +657,54 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
   const vpScale = useCardViewportScale();
   const mdDims = getScaledCardDims('md', vpScale);
   const [ante, setAnte] = useState(() => leagueStakes[1] ?? 100);
+  const [dealerIdx, setDealerIdx] = useState(0);
   const [deck, setDeck] = useState<Card[]>([]);
   const [community, setCommunity] = useState<Card[]>([]);
   const [seats, setSeats] = useState<HoldemSeat[]>([]);
   const [pot, setPot] = useState(0);
+  const [potAnimTick, setPotAnimTick] = useState(0);
   const [humanTotalWager, setHumanTotalWager] = useState(0);
   const [street, setStreet] = useState<HoldemStreet>('idle');
+  const [isAllInActive, setIsAllInActive] = useState(false);
+  const [aiReactions, setAiReactions] = useState<Record<string, string | null>>({});
   const [raiseSliderVal, setRaiseSliderVal] = useState<number>(200);
   const [winningFive, setWinningFive] = useState<string[]>([]);
   const [banner, setBanner] = useState<string>('');
+
+  const triggerReactions = (next: Record<string, string | null>) => {
+    setAiReactions(next);
+    window.setTimeout(() => setAiReactions({}), 2400);
+  };
 
   const startHand = () => {
     if (!placeWager(ante, 'Техасский Холдем')) {
       setBanner('Недостаточно средств — пополните счёт в кошельке');
       return;
     }
+    foley.chipStackClink(4);
     foley.shuffle();
     const d = shuffleCards(createDeck('52'));
+    const nextD = (dealerIdx + 1) % 3;
+    setDealerIdx(nextD);
+    const roles: ('d' | 'sb' | 'bb')[] = ['d', 'sb', 'bb'];
     const initialSeats: HoldemSeat[] = [
       { id: 'you', name: 'Вы', roleTag: 'BTN', stackDisplay: activeBalance, isHuman: true, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
-      { id: 'ai-1', name: 'Виктор', roleTag: 'D', stackDisplay: ante * 68, isHuman: false, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
-      { id: 'ai-2', name: 'Елена', roleTag: 'SB', stackDisplay: ante * 49, isHuman: false, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
-      { id: 'ai-3', name: 'Марк', roleTag: 'BB', stackDisplay: ante * 92, isHuman: false, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
+      { id: 'ai-1', name: 'Виктор', roleTag: roles[(0 - nextD + 3) % 3].toUpperCase(), stackDisplay: ante * 68, isHuman: false, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
+      { id: 'ai-2', name: 'Елена', roleTag: roles[(1 - nextD + 3) % 3].toUpperCase(), stackDisplay: ante * 49, isHuman: false, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
+      { id: 'ai-3', name: 'Марк', roleTag: roles[(2 - nextD + 3) % 3].toUpperCase(), stackDisplay: ante * 92, isHuman: false, cards: [d.shift()!, d.shift()!], committed: ante, folded: false },
     ];
     setDeck(d);
     setCommunity([]);
     setSeats(initialSeats);
     setPot(ante * 4);
+    setPotAnimTick((t) => t + 1);
     setHumanTotalWager(ante);
     setRaiseSliderVal(ante * 3);
     setWinningFive([]);
+    setIsAllInActive(false);
     setStreet('preflop');
     setBanner('');
+    triggerReactions({ 'ai-1': 'Посмотрим флоп' });
   };
 
   const resolveShowdown = (curSeats: HoldemSeat[], board: Card[], curPot: number, curHumanWager: number) => {
@@ -612,9 +762,15 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
     if (addBet > 0 && !placeWager(addBet, 'Техасский Холдем (Рейз)')) {
       addBet = 0;
     }
+    if (addBet > 0) {
+      foley.chipStackClink(action === 'allin' ? 5 : 3);
+      setPotAnimTick((t) => t + 1);
+    }
+    if (action === 'allin') setIsAllInActive(true);
 
     let nextPot = pot + addBet;
     const nextHumanWager = humanTotalWager + addBet;
+    const newReacts: Record<string, string | null> = {};
 
     const nextSeats = seats.map((s) => {
       if (s.isHuman) return { ...s, committed: s.committed + addBet };
@@ -624,12 +780,18 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
         const paired = s.cards[0].rank === s.cards[1].rank;
         const boardEval = community.length >= 3 ? evaluatePokerHand([...s.cards, ...community]).categoryRank : 0;
         const keepPlaying = paired || boardEval >= 1 || highCard >= 12 || Math.random() < 0.44;
-        if (!keepPlaying) return { ...s, folded: true };
+        if (!keepPlaying) {
+          newReacts[s.id] = 'Слишком дорого, пас';
+          return { ...s, folded: true };
+        }
+        newReacts[s.id] = action === 'allin' ? 'Колл до конца!' : 'Поддержу';
         nextPot += addBet;
         return { ...s, committed: s.committed + addBet, stackDisplay: Math.max(0, s.stackDisplay - addBet) };
       }
+      if (Math.random() < 0.3) newReacts[s.id] = 'Чек';
       return s;
     });
+    if (Object.keys(newReacts).length > 0) triggerReactions(newReacts);
 
     setSeats(nextSeats);
     setPot(nextPot);
@@ -693,7 +855,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
           setRaiseSliderVal(v * 3);
         }}
         locked={street !== 'idle' && street !== 'showdown'}
-        potLabel="Банк"
+        potLabel={`Блайнды ${Math.max(10, Math.round(ante / 2))}/${ante} • Банк`}
         potAmount={street === 'idle' ? ante * 4 : pot}
         onOpenWallet={onOpenWallet}
       />
@@ -766,29 +928,27 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.5rem',
-                  padding: '0.28rem 0.85rem',
+                  padding: '0.24rem 0.78rem 0.24rem 0.3rem',
                   borderRadius: 9999,
-                  background: 'rgba(14, 31, 24, 0.9)',
+                  background: 'rgba(14, 31, 24, 0.92)',
                   backdropFilter: 'blur(10px)',
-                  border: '1px solid var(--border-subtle)',
-                  boxShadow: '0 8px 18px rgba(0,0,0,0.45)',
+                  border: '1px solid rgba(200, 159, 83, 0.28)',
+                  boxShadow: '0 8px 18px rgba(0,0,0,0.48)',
                 }}
               >
-                <span
-                  className="font-mono"
-                  style={{
-                    padding: '1px 6px',
-                    borderRadius: 999,
-                    background: '#13261E',
-                    border: ai.roleTag === 'D' ? '1px solid rgba(200,159,83,0.55)' : '1px solid #27332D',
-                    color: ai.roleTag === 'D' ? '#C89F53' : '#A1AEA6',
-                    fontSize: '0.68rem',
-                  }}
-                >
-                  {ai.roleTag}
-                </span>
+                <OpponentAvatar
+                  name={ai.name}
+                  size={34}
+                  active={!ai.folded && street !== 'idle' && street !== 'showdown'}
+                  reaction={aiReactions[ai.id] ?? null}
+                />
+                <PokerMarker
+                  kind={(ai.roleTag.toLowerCase() as 'd' | 'sb' | 'bb') || 'd'}
+                  size={24}
+                  layoutId={`holdem-marker-${ai.roleTag.toLowerCase()}`}
+                />
                 <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#FAF6EE' }}>{ai.name}</span>
-                <span className="font-mono tabular" style={{ fontSize: '0.78rem', color: '#A1AEA6' }}>
+                <span className="font-mono tabular" style={{ fontSize: '0.76rem', color: '#A1AEA6' }}>
                   {ai.folded ? 'Пас' : formatMoney(ai.stackDisplay, state.accountMode)}
                 </span>
               </div>
@@ -850,22 +1010,16 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
               })}
             </div>
 
-            {/* Minimal Pot Pill with Clay Chips */}
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.55rem',
-                padding: '0.32rem 1rem',
-                borderRadius: 9999,
-                background: 'rgba(12, 24, 19, 0.72)',
-                border: '1px solid rgba(200, 159, 83, 0.28)',
-              }}
-            >
-              <ClayChipStackSvg size={20} />
-              <span className="font-mono tabular" style={{ fontSize: '0.82rem', color: '#FAF6EE' }}>
-                Банк: {formatMoney(street === 'idle' ? ante * 4 : pot, state.accountMode)}
-              </span>
+            {/* Real Flying Paulson Clay Chip Stack + All-In Brass Plaque */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.9rem' }}>
+              <ClayChipStack
+                amount={street === 'idle' ? ante * 4 : pot}
+                chipSize={32}
+                flyFrom="bottom"
+                animateKey={potAnimTick}
+                label={`Банк: ${formatMoney(street === 'idle' ? ante * 4 : pot, state.accountMode)}`}
+              />
+              {isAllInActive && <PokerMarker kind="allin" size={30} />}
             </div>
 
             {banner && (
