@@ -479,7 +479,7 @@ export const App: React.FC = () => {
           width: '100%',
           maxWidth: 'var(--app-max-width)',
           margin: '0 auto',
-          padding: activeGame ? '0.75rem clamp(1rem, 2vw, 2rem) 1.25rem' : '1.15rem clamp(1rem, 2.2vw, 2.25rem) 2.5rem',
+          padding: activeGame ? '0.48rem clamp(1rem, 2vw, 2rem) 0.6rem' : '1.15rem clamp(1rem, 2.2vw, 2.25rem) 2.5rem',
           display: 'flex',
           flexDirection: 'column',
         }}

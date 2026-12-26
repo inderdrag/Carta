@@ -530,7 +530,7 @@ const SalonHudFrame: React.FC<{
             'radial-gradient(ellipse 80% 70% at 50% 35%, rgba(250, 246, 238, 0.055) 0%, rgba(17, 53, 38, 0.2) 60%, rgba(8, 22, 16, 0.45) 100%)',
           border: '1px solid #27332D',
           boxShadow: '0 26px 52px -14px rgba(4, 10, 7, 0.72), inset 0 1px 0 rgba(200, 159, 83, 0.2)',
-          minHeight: 'clamp(500px, calc(100dvh - 205px), 900px)',
+          minHeight: 'clamp(440px, calc(100dvh - 216px), 840px)',
         }}
       >
         {children}

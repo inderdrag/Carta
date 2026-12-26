@@ -14,7 +14,7 @@
     <Product>Carta — Клуб карточных игр</Product>
     <Company>Carta Royal Card House</Company>
     <AssemblyTitle>Carta — Клуб карточных игр</AssemblyTitle>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>

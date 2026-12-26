@@ -26,10 +26,10 @@ const BASE_SIZE_DIMS: Record<CardSize, { w: number; h: number; radius: number; r
 
 function computeViewportCardScale(): number {
   if (typeof window === 'undefined') return 1;
-  const wScale = window.innerWidth / 1440;
-  const hScale = window.innerHeight / 880;
+  const wScale = window.innerWidth / 1520;
+  const hScale = window.innerHeight / 920;
   const raw = Math.min(wScale, hScale);
-  return Math.max(0.86, Math.min(1.28, raw));
+  return Math.max(0.8, Math.min(1.16, raw));
 }
 
 export function useCardViewportScale(): number {

@@ -12,7 +12,7 @@ import { evaluateFiveCards, evaluatePokerHand } from '../core/pokerEval';
 import { foley } from '../core/audio';
 import { formatMoney, useEconomy } from '../core/economy';
 import { GameTableProps } from '../core/gameCatalog';
-import { PlayingCard } from '../components/cards/PlayingCard';
+import { PlayingCard, getScaledCardDims, useCardViewportScale } from '../components/cards/PlayingCard';
 import { IconCheck, IconRefresh, SuitPip } from '../components/icons/Icons';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 
@@ -75,6 +75,8 @@ interface BjBox {
 
 const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) => {
   const { state, leagueStakes, canAfford, placeWager, settlePayout } = useEconomy();
+  const vpScale = useCardViewportScale();
+  const lgDims = getScaledCardDims('lg', vpScale);
   const [variant, setVariant] = useState<BjVariant>('blackjack');
   const [stake, setStake] = useState(() => leagueStakes[1] ?? 100);
   const [shoe, setShoe] = useState<Card[]>(() => createShoe(4, '52'));
@@ -286,19 +288,18 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
 
       {/* Sculptural Curved Deep Emerald Baize Casino Table */}
       <div
-        className="felt-arena"
+        className="felt-arena arena-docked"
         style={{
-          padding: '1.6rem 2rem',
-          minHeight: 560,
+          padding: '1.1rem 1.8rem',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '1rem',
+          gap: '0.65rem',
         }}
       >
         {/* Upper Center: Dealer's Hand & Circular Score Badge ("10 + ?") */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem', zIndex: 2 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem', zIndex: 2 }}>
           <div style={{ position: 'relative', zIndex: 12, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span style={{ fontSize: '0.74rem', color: '#A1AEA6', letterSpacing: '0.08em', fontWeight: 600 }}>
               ДИЛЕР
@@ -322,9 +323,9 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 171 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: lgDims.h }}>
             {dealer.length === 0 ? (
-              <div style={{ width: 122, height: 171, borderRadius: 11, border: '1px dashed rgba(200,159,83,0.25)' }} />
+              <div style={{ width: lgDims.w, height: lgDims.h, borderRadius: lgDims.radius, border: '1px dashed rgba(200,159,83,0.28)' }} />
             ) : (
               dealer.map((c, idx) => (
                 <div
@@ -519,6 +520,8 @@ type HoldemStreet = 'idle' | 'preflop' | 'flop' | 'turn' | 'river' | 'showdown';
 
 const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) => {
   const { state, activeBalance, leagueStakes, placeWager, settlePayout } = useEconomy();
+  const vpScale = useCardViewportScale();
+  const mdDims = getScaledCardDims('md', vpScale);
   const [ante, setAnte] = useState(() => leagueStakes[1] ?? 100);
   const [deck, setDeck] = useState<Card[]>([]);
   const [community, setCommunity] = useState<Card[]>([]);
@@ -674,7 +677,15 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
   const slotLabels = ['Флоп', 'Флоп', 'Флоп', 'Тёрн', 'Ривер'];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        minHeight: 'calc(100dvh - 72px)',
+        gap: '0.45rem',
+      }}
+    >
       <TableStakeBar
         stake={ante}
         onChangeStake={(v) => {
@@ -687,20 +698,20 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
         onOpenWallet={onOpenWallet}
       />
 
-      {/* Main Poker Salon Arena (Exact Stitch Oval Walnut Table Layout) */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '0.5rem' }}>
+      {/* Main Poker Salon Arena — Sleek Horizontal Oval Fitting 100% Inside One Screen */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0.15rem 0' }}>
         {/* Upper Arc: 3 Translucent Opponent Plaques */}
         <div
           style={{
             position: 'relative',
             zIndex: 20,
             width: '100%',
-            maxWidth: 860,
+            maxWidth: 940,
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
             alignItems: 'end',
             gap: '1rem',
-            marginBottom: -26,
+            marginBottom: -20,
             padding: '0 1.5rem',
           }}
         >
@@ -719,7 +730,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: 4,
-                transform: idx === 1 ? 'translateY(-8px)' : 'translateY(12px)',
+                transform: idx === 1 ? 'translateY(0px)' : 'translateY(14px)',
                 opacity: ai.folded ? 0.45 : 1,
               }}
             >
@@ -785,18 +796,17 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
           ))}
         </div>
 
-        {/* Architectural Dark Walnut Rail & Pine-Emerald Oval Table */}
-        <div className="walnut-rail" style={{ width: '100%', maxWidth: 1020 }}>
+        {/* Architectural Dark Walnut Rail & Wide Pine-Emerald Oval Table */}
+        <div className="walnut-rail" style={{ width: '100%', maxWidth: 1180 }}>
           <div
             className="poker-oval-felt"
             style={{
-              minHeight: 370,
-              padding: '2.5rem 2.2rem 2.2rem',
+              padding: '2.1rem 2.4rem 2.4rem',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '1.25rem',
+              gap: '0.9rem',
             }}
           >
             {/* 5 Community Card Slots */}
@@ -808,16 +818,16 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                     <div
                       key={slot}
                       style={{
-                        width: 98,
-                        height: 137,
-                        borderRadius: 9,
-                        border: '1px solid rgba(200, 159, 83, 0.22)',
-                        background: 'rgba(12, 24, 19, 0.22)',
+                        width: mdDims.w,
+                        height: mdDims.h,
+                        borderRadius: mdDims.radius,
+                        border: '1px solid rgba(200, 159, 83, 0.24)',
+                        background: 'rgba(12, 24, 19, 0.24)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: 'rgba(161, 174, 166, 0.55)',
-                        fontSize: '0.76rem',
+                        fontSize: '0.78rem',
                       }}
                     >
                       {slotLabels[slot]}
@@ -866,16 +876,16 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
           </div>
         </div>
 
-        {/* Bottom Center: Player's 2 Large Pocket Cards Overlapping Oval Rail */}
+        {/* Bottom Center: Player's 2 Pocket Cards Overlapping Oval Rail */}
         <div
           style={{
             position: 'relative',
             zIndex: 25,
-            marginTop: -46,
+            marginTop: -44,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: '0.55rem',
+            gap: '0.4rem',
           }}
         >
           {humanSeat ? (
@@ -893,7 +903,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                     <PlayingCard
                       card={c}
                       faceUp
-                      size="lg"
+                      size="md"
                       dealIndex={idx}
                       dealFrom="bottom"
                       highlighted={winningFive.includes(c.id)}
