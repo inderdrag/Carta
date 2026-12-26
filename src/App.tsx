@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useEffects } from './components/Effects';
 import { Card } from './core/cards';
 import { foley } from './core/audio';
 import { AccountMode, ThemeMode, formatMoney, useEconomy } from './core/economy';
@@ -117,16 +118,22 @@ const GameRouter: React.FC<{ game: GameSpec; onOpenWallet: () => void }> = ({ ga
  */
 const GameGalleryTile: React.FC<{
   game: GameSpec;
+  index: number;
   onOpen: () => void;
   locale: 'ru' | 'intl';
   fourColor: boolean;
-}> = ({ game, onOpen, locale, fourColor }) => {
+}> = ({ game, index, onOpen, locale, fourColor }) => {
   const [hovered, setHovered] = useState(false);
   const [c1, c2] = useMemo(() => getTileCards(game), [game]);
 
   return (
     <motion.div
-      whileTap={{ scale: 0.985 }}
+      className="game-tile"
+      data-category={game.category}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, delay: Math.min(index, 6) * 0.042, ease: [0.2, 0.8, 0.2, 1] }}
+      whileTap={{ scale: 0.985, transition: { duration: 0.1 } }}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onClick={onOpen}
@@ -147,17 +154,15 @@ const GameGalleryTile: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         gap: '0.9rem',
-        transition: 'border-color 140ms ease, transform 140ms ease',
+
       }}
     >
       {/* Emerald Wool Felt Window with Two Engraved Ivory Cards */}
       <div
+        className="gallery-felt"
         style={{
           height: 205,
           borderRadius: 16,
-          backgroundColor: '#123527',
-          backgroundImage:
-            'radial-gradient(circle at 50% 42%, rgba(250, 246, 238, 0.08) 0%, rgba(12, 24, 19, 0.34) 100%)',
           border: '1px solid rgba(250, 246, 238, 0.06)',
           display: 'flex',
           alignItems: 'center',
@@ -239,6 +244,38 @@ export const App: React.FC = () => {
   const [sitGoOpen, setSitGoOpen] = useState(false);
   const [audioMenuOpen, setAudioMenuOpen] = useState(false);
   const [rulesGame, setRulesGame] = useState<GameSpec | null>(null);
+
+  const effects = useEffects();
+  const dialogOpen = Boolean(walletOpen || atelierOpen || vaultOpen || sitGoOpen || rulesGame);
+  useEffect(() => {
+    if (!audioMenuOpen && !dialogOpen) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (audioMenuOpen) setAudioMenuOpen(false);
+      else {
+        setWalletOpen(false);
+        setAtelierOpen(false);
+        setVaultOpen(false);
+        setSitGoOpen(false);
+        setRulesGame(null);
+      }
+    };
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Element && !event.target.closest('.ambience-anchor')) setAudioMenuOpen(false);
+    };
+    window.addEventListener('keydown', dismiss);
+    if (audioMenuOpen) window.addEventListener('pointerdown', outside);
+    return () => {
+      window.removeEventListener('keydown', dismiss);
+      window.removeEventListener('pointerdown', outside);
+    };
+  }, [audioMenuOpen, dialogOpen]);
+
+  useEffect(() => {
+    if (!dialogOpen) return;
+    const dialog = document.querySelector<HTMLElement>('[aria-modal="true"]');
+    dialog?.focus({ preventScroll: true });
+  }, [dialogOpen]);
 
   const activeGame = useMemo(
     () => GAMES_CATALOG.find((g) => g.id === activeGameId) ?? null,
@@ -329,7 +366,7 @@ export const App: React.FC = () => {
   const openGame = (id: GameId) => {
     foley.cardSlide();
     setActiveGameId(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const cycleAccountMode = (e: React.MouseEvent) => {
@@ -346,7 +383,7 @@ export const App: React.FC = () => {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Slim 52px Translucent Frosted Top Bar (Exact Stitch Spec) */}
-      <header
+      <header inert={dialogOpen}
         className="apple-toolbar"
         style={{
           position: 'sticky',
@@ -525,7 +562,7 @@ export const App: React.FC = () => {
               {state.theme === 'ivory' ? <IconSun size={15} color="var(--fg-secondary)" /> : <IconMoon size={15} color="var(--fg-secondary)" />}
             </button>
 
-            <div style={{ position: 'relative' }}>
+            <div className="ambience-anchor" style={{ position: 'relative' }}>
               <button
                 type="button"
                 className="apple-btn"
@@ -548,6 +585,7 @@ export const App: React.FC = () => {
               <AnimatePresence>
                 {audioMenuOpen && (
                   <motion.div
+                    className="ambience-menu"
                     initial={{ opacity: 0, y: 8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.96 }}
@@ -612,6 +650,13 @@ export const App: React.FC = () => {
                       </div>
                     </div>
 
+                    <div className="effect-choice">
+                      <span>{effects.reduced ? 'Движение ограничено в ОС' : 'Свет и анимация'}</span>
+                      <button type="button" className="apple-btn" aria-pressed={effects.enabled} disabled={effects.reduced}
+                        aria-label="Кинематографические эффекты" onClick={effects.toggle}>
+                        {effects.enabled ? 'Вкл' : 'Мин.'}
+                      </button>
+                    </div>
                     {state.ambientMode !== 'off' && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#A1AEA6' }}>
@@ -639,13 +684,13 @@ export const App: React.FC = () => {
       </header>
 
       {/* Main Content — Full-Viewport Adaptive */}
-      <main
+      <main inert={dialogOpen}
         style={{
           flex: 1,
           width: '100%',
           maxWidth: 'var(--app-max-width)',
           margin: '0 auto',
-          padding: activeGame ? '0.48rem clamp(1rem, 2vw, 2rem) 0.6rem' : '1.15rem clamp(1rem, 2.2vw, 2.25rem) 2.5rem',
+          padding: activeGame ? '0.38rem clamp(1rem, 2vw, 2rem) 0.45rem' : '1.15rem clamp(1rem, 2.2vw, 2.25rem) 2.5rem',
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -654,11 +699,22 @@ export const App: React.FC = () => {
           {activeGame ? (
             <motion.section
               key={activeGame.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
+              className="game-scene"
+              initial={{ opacity: 0, y: 12, scale: 0.975 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.988, transition: { duration: 0.16 } }}
               transition={SPRING_UI}
             >
+              {effects.enabled && (
+                <div className="light-shaft" aria-hidden="true">
+                  {Array.from({ length: 22 }, (_, i) => (
+                    <i key={i} style={{
+                      left: (7 + i * 31 % 84) + '%', top: (6 + i * 53 % 86) + '%',
+                      animationDuration: (8 + i % 7) + 's', animationDelay: (-i * 1.75) + 's',
+                    }} />
+                  ))}
+                </div>
+              )}
               <GameRouter game={activeGame} onOpenWallet={() => setWalletOpen(true)} />
             </motion.section>
           ) : (
@@ -724,13 +780,22 @@ export const App: React.FC = () => {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))',
                   gap: '1.35rem',
                 }}
               >
-                {filteredGames.map((game) => (
+                {filteredGames.length === 0 && (
+                  <div className="empty-search" role="status">
+                    Игры не найдены
+                    <button className="apple-btn" onClick={() => { setSearch(''); setCategory('all'); }}>
+                      Показать все игры
+                    </button>
+                  </div>
+                )}
+                {filteredGames.map((game, index) => (
                   <GameGalleryTile
                     key={game.id}
+                    index={index}
                     game={game}
                     onOpen={() => openGame(game.id)}
                     locale={state.indexLocale}
@@ -769,12 +834,13 @@ export const App: React.FC = () => {
             }}
           >
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              initial={{ opacity: 0, y: 30, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14, scale: 0.98 }}
+              exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
               transition={SPRING_SHEET}
               onClick={(e) => e.stopPropagation()}
-              className="apple-sheet"
+              className="apple-sheet rules-sheet"
+              role="dialog" aria-modal="true" aria-label="Правила игры" tabIndex={-1}
               style={{
                 width: '100%',
                 maxWidth: 520,
@@ -789,7 +855,7 @@ export const App: React.FC = () => {
                 <h2 className="font-display" style={{ margin: 0, fontSize: '1.15rem' }}>
                   {rulesGame.title}
                 </h2>
-                <button type="button" className="apple-btn" onClick={() => setRulesGame(null)} style={{ padding: '0.34rem' }}>
+                <button type="button" aria-label="Закрыть" className="apple-btn" onClick={() => setRulesGame(null)} style={{ padding: '0.34rem' }}>
                   <IconClose size={16} />
                 </button>
               </div>

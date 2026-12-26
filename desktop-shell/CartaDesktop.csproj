@@ -14,7 +14,7 @@
     <Product>Carta — Клуб карточных игр</Product>
     <Company>Carta Royal Card House</Company>
     <AssemblyTitle>Carta — Клуб карточных игр</AssemblyTitle>
-    <Version>3.2.0</Version>
+    <Version>3.3.0</Version>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
@@ -25,6 +25,14 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
+
+  <!-- WebView2 also adds its WPF bridge to WinForms projects. It pulls
+       an incompatible WindowsBase reference into the desktop build. -->
+  <Target Name="ExcludeUnusedWpfBridge" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup Condition="Exists('dist.zip')">
     <EmbeddedResource Include="dist.zip" LogicalName="CartaDesktop.dist.zip" />

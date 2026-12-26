@@ -939,7 +939,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
       />
 
       <div
-        className="felt-arena"
+        className="felt-arena trick-arena"
         style={{
           position: 'relative',
           padding: '1.35rem 1.45rem 1.45rem',
@@ -1153,7 +1153,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
           style={{
             position: 'relative',
             flex: 1,
-            minHeight: 225,
+            minHeight: 'clamp(170px, calc(100dvh - 535px), 225px)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -1548,10 +1548,10 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              justifyContent: 'safe center',
               paddingTop: 14,
               paddingBottom: 4,
-              minHeight: 148,
+              minHeight: 'clamp(134px, 18vh, 150px)',
               overflowX: 'auto',
             }}
           >
@@ -2104,7 +2104,7 @@ const HeartsTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
       />
 
       <div
-        className="felt-arena"
+        className="felt-arena trick-arena"
         style={{
           position: 'relative',
           padding: '1.3rem 1.4rem 1.4rem',
@@ -2196,7 +2196,7 @@ const HeartsTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
             gridTemplateColumns: 'minmax(130px, 195px) 1fr minmax(130px, 195px)',
             alignItems: 'center',
             gap: '0.65rem',
-            minHeight: 245,
+            minHeight: 'clamp(170px, calc(100dvh - 535px), 245px)',
           }}
         >
           {/* West Seat: Софи (Запад, seat 1) */}
@@ -2420,10 +2420,10 @@ const HeartsTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              justifyContent: 'safe center',
               paddingTop: 16,
               paddingBottom: 4,
-              minHeight: 150,
+              minHeight: 'clamp(134px, 18vh, 150px)',
               overflowX: 'auto',
             }}
           >
@@ -2856,7 +2856,7 @@ const SpadesTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
       />
 
       <div
-        className="felt-arena"
+        className="felt-arena trick-arena"
         style={{
           position: 'relative',
           padding: '1.3rem 1.4rem 1.4rem',
@@ -2945,7 +2945,7 @@ const SpadesTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
             gridTemplateColumns: 'minmax(130px, 195px) 1fr minmax(130px, 195px)',
             alignItems: 'center',
             gap: '0.65rem',
-            minHeight: 245,
+            minHeight: 'clamp(170px, calc(100dvh - 535px), 245px)',
           }}
         >
           {/* West Seat: Софи (Запад, seat 1) */}
@@ -3187,10 +3187,10 @@ const SpadesTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              justifyContent: 'safe center',
               paddingTop: 16,
               paddingBottom: 4,
-              minHeight: 150,
+              minHeight: 'clamp(134px, 18vh, 150px)',
               overflowX: 'auto',
             }}
           >

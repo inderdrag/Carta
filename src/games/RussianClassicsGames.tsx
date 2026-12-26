@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffects } from '../components/Effects';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import {
   Card,
@@ -67,6 +68,51 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
   const [defenseMode, setDefenseMode] = useState<'beat' | 'transfer'>('beat');
   const [banner, setBanner] = useState<string>('');
   const [winner, setWinner] = useState<'player' | 'ai' | 'draw' | null>(null);
+
+  // Serialise replies and sweeps so a second click cannot play into a pending turn.
+  const pending = useRef<number | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const afterMove = (run: () => void, delay: number) => {
+    setWaiting(true);
+    pending.current = window.setTimeout(() => {
+      pending.current = null;
+      setWaiting(false);
+      run();
+    }, delay);
+  };
+  useEffect(() => () => {
+    if (pending.current !== null) window.clearTimeout(pending.current);
+  }, []);
+
+  const arena = useRef<HTMLDivElement>(null);
+  const { enabled: motionEnabled } = useEffects();
+  const lastDeal = useRef(0);
+  // Measure the physical deck once per deal. Translate the wrappers so the card
+  // can still flip, tilt and participate in shared layout independently.
+  useLayoutEffect(() => {
+    const table = arena.current;
+    const source = table?.querySelector('[data-deck]');
+    if (!source || !table || lastDeal.current === dealGeneration) return;
+    lastDeal.current = dealGeneration;
+    if (!motionEnabled) return;
+    const deckRect = source.getBoundingClientRect();
+    const hands = table.querySelectorAll<HTMLElement>('.durak-hand, .opponent-hand');
+    const flights: Animation[] = [];
+    hands.forEach((hand, seat) => Array.from(hand.children).forEach((wrapper, i) => {
+      const dest = wrapper.getBoundingClientRect();
+      const dx = deckRect.left + deckRect.width / 2 - dest.left - dest.width / 2;
+      const dy = deckRect.top + deckRect.height / 2 - dest.top - dest.height / 2;
+      const flight = wrapper.animate([
+        { translate: dx + 'px ' + dy + 'px', rotate: '0deg', scale: deckRect.width / dest.width, opacity: 0 },
+        { opacity: 1, offset: 0.1 },
+        { translate: dx * 0.33 + 'px ' + (dy * 0.33 - 26) + 'px', rotate: (seat ? -9 : 8) + 'deg', scale: 1.045, offset: 0.53 },
+        { translate: '-2px 0px', rotate: '-1deg', scale: 1, offset: 0.9 },
+        { translate: '0px 0px', rotate: '0deg', scale: 1 },
+      ], { duration: 355, delay: (i * 2 + seat) * 34, easing: 'cubic-bezier(.22,.6,.35,1)', fill: 'backwards' });
+      flights.push(flight);
+    }));
+    return () => flights.forEach(flight => flight.cancel());
+  }, [dealGeneration, motionEnabled]);
 
   const scopeId = `durak-${dealGeneration}`;
 
@@ -215,7 +261,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
   ) => {
     setSweepingDir(dir);
     foley.cardSlide();
-    setTimeout(() => {
+    afterMove(() => {
       afterSweep();
     }, 230);
   };
@@ -245,11 +291,8 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
           const throwCard = candidates[0];
           foley.cardSnap();
           setAiHand((h) => h.filter((c) => c.id !== throwCard.id));
-          setBouts((prev) => {
-            const next = [...prev, { attack: throwCard }];
-            setSelectedBoutIdx(next.length - 1);
-            return next;
-          });
+          setBouts([...bouts, { attack: throwCard }]);
+          setSelectedBoutIdx(bouts.length);
           setTurnRole('player-defend');
           setBanner(`Подкинута ${getCardFullNameRu(throwCard)}`);
         } else if (uncoveredCount === 0) {
@@ -270,14 +313,14 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
   }, [turnRole, bouts, aiHand, playerHand, deck, trumpSuit, tableRanks, sweepingDir]);
 
   const canTransferWith = (card: Card): boolean => {
-    if (!transferable || bouts.length === 0) return false;
+    if (!transferable || bouts.length === 0 || bouts.length >= 6) return false;
     if (bouts.some((b) => Boolean(b.defense))) return false;
     if (aiHand.length < bouts.length + 1) return false;
     return card.rank === bouts[0].attack.rank;
   };
 
   const isPlayerCardPlayable = (card: Card): boolean => {
-    if (sweepingDir !== null) return false;
+    if (waiting || sweepingDir !== null) return false;
     if (turnRole === 'player-attack') {
       if (aiHand.length === 0) return false;
       if (bouts.length === 0) return true;
@@ -294,7 +337,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
   };
 
   const handlePlayerCardClick = (card: Card, forcedBoutIdx?: number) => {
-    if (sweepingDir !== null) return;
+    if (waiting || sweepingDir !== null) return;
 
     if (turnRole === 'player-attack') {
       if (!isPlayerCardPlayable(card)) return;
@@ -304,7 +347,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
       setPlayerHand(nextP);
       setBouts(newBouts);
 
-      setTimeout(() => {
+      afterMove(() => {
         const aiSorted = sortDurakHand(aiHand, trumpSuit);
 
         if (transferable && newBouts.every((b) => !b.defense) && nextP.length >= newBouts.length + 1) {
@@ -378,7 +421,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
         setBouts(transferred);
         setDefenseMode('beat');
 
-        setTimeout(() => {
+        afterMove(() => {
           let remAi = sortDurakHand(aiHand, trumpSuit);
           const resolved: DurakBout[] = [];
           let failed = false;
@@ -467,7 +510,8 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
 
       <LayoutGroup id={scopeId}>
         <div
-          className="felt-arena"
+          ref={arena}
+          className="felt-arena durak-arena"
           style={{
             padding: '1.2rem 1.35rem',
             minHeight: 540,
@@ -479,7 +523,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
         >
           {/* Top Row: Opponent Cameo + Fanned Hand + Volumetric 3D Deck with Trump */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', zIndex: 2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minHeight: 112, paddingTop: 10, paddingLeft: 8 }}>
+            <div style={{ display: 'flex', minWidth: 0, alignItems: 'center', gap: '0.85rem', minHeight: 112, paddingTop: 10, paddingLeft: 8 }}>
               <OpponentAvatar
                 name="Граф Орлов"
                 size={46}
@@ -497,15 +541,16 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                           : null
                 }
               />
-              <div style={{ display: 'flex', alignItems: 'center' }}>
+              <div className="opponent-hand" style={{ display: 'flex', alignItems: 'center' }}>
               {aiHand.map((c, idx) => {
                 const mid = (aiHand.length - 1) / 2;
-                const deg = (idx - mid) * 2.4;
+                const deg = (idx - mid) * Math.min(2.4, 27 / aiHand.length);
                 return (
                   <div
                     key={c.id}
                     style={{
                       marginLeft: idx === 0 ? 0 : Math.max(-44, -26 - aiHand.length),
+                      minWidth: 0,
                       transform: `rotate(${deg}deg)`,
                       zIndex: idx + 1,
                     }}
@@ -516,7 +561,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                       backId={state.equippedBack}
                       size="sm"
                       layoutScope={scopeId}
-                      dealIndex={idx}
+                      dealFrom="none"
                       locale={state.indexLocale}
                       fourColor={state.fourColorDeck}
                     />
@@ -550,7 +595,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                       />
                     </div>
                     {deck.length > 1 && (
-                      <div style={{ position: 'relative', zIndex: 3 }}>
+                      <div data-deck style={{ position: 'relative', zIndex: 3 }}>
                         <VolumetricDeck
                           count={deck.length}
                           maxCount={36}
@@ -670,7 +715,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
             {/* Clean Context Actions */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', justifyContent: 'center', minHeight: 38 }}>
               {turnRole === 'player-attack' && bouts.length > 0 && uncoveredIndices.length === 0 && (
-                <button type="button" className="apple-btn apple-btn-emerald" onClick={handleCallBito}>
+                <button type="button" className="apple-btn apple-btn-emerald" disabled={waiting} onClick={handleCallBito}>
                   Бито
                 </button>
               )}
@@ -688,14 +733,14 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                       Перевод
                     </button>
                   )}
-                  <button type="button" className="apple-btn apple-btn-primary" onClick={handleTakeCards}>
+                  <button type="button" className="apple-btn apple-btn-primary" disabled={waiting} onClick={handleTakeCards}>
                     Беру
                   </button>
                 </>
               )}
 
               {(turnRole === 'finished' || activeStake === 0) && (
-                <button type="button" className="apple-btn apple-btn-brass" onClick={() => startNewMatch(true)}>
+                <button type="button" className="apple-btn apple-btn-brass" disabled={waiting} onClick={() => startNewMatch(true)}>
                   <IconRefresh size={14} />
                   Играть на {formatMoney(stake, state.accountMode)}
                 </button>
@@ -704,12 +749,12 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
           </div>
 
           {/* Bottom Row: Fanned Player Hand with Arc & Direct-Manipulation Flick */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', minHeight: 146, paddingTop: 10, zIndex: 6 }}>
+          <div className="durak-hand" style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', minHeight: 146, paddingTop: 10, zIndex: 6 }}>
             {playerHand.map((card, idx) => {
               const legal = isPlayerCardPlayable(card);
               const mid = (playerHand.length - 1) / 2;
               const offsetFromMid = idx - mid;
-              const angle = playerHand.length <= 10 ? offsetFromMid * 2.5 : offsetFromMid * 1.4;
+              const angle = offsetFromMid * Math.min(2.5, 23 / playerHand.length);
               const archY = Math.min(14, Math.abs(offsetFromMid) * 2.2);
               const overlap = playerHand.length > 9 ? -28 : playerHand.length > 6 ? -16 : -6;
 
@@ -718,6 +763,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                   key={card.id}
                   style={{
                     marginLeft: idx === 0 ? 0 : overlap,
+                    minWidth: 0,
                     transform: `translateY(${archY}px) rotate(${angle}deg)`,
                     transition: 'transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1)',
                     zIndex: idx + 1,
@@ -728,7 +774,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                     faceUp
                     size="md"
                     layoutScope={scopeId}
-                    dealIndex={idx}
+                    dealFrom="none"
                     playable={legal}
                     draggableZone={legal}
                     onDropOnZone={(zoneId) => {
@@ -772,8 +818,10 @@ const WarPyanitsaArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
   const { state, leagueStakes, placeWager, settlePayout } = useEconomy();
   const [stake, setStake] = useState(() => leagueStakes[0] ?? 100);
   const [activeStake, setActiveStake] = useState(0);
-  const [pDeck, setPDeck] = useState<Card[]>(() => shuffleCards(createDeck('36')).slice(0, 18));
-  const [aDeck, setADeck] = useState<Card[]>(() => shuffleCards(createDeck('36')).slice(18));
+  const [initialDeck] = useState(() => shuffleCards(createDeck('36')));
+  const [pDeck, setPDeck] = useState(() => initialDeck.slice(0, 18));
+  const [aDeck, setADeck] = useState(() => initialDeck.slice(18));
+  const [remaining, setRemaining] = useState(0);
   const [pShown, setPShown] = useState<Card | null>(null);
   const [aShown, setAShown] = useState<Card | null>(null);
   const [flipSeq, setFlipSeq] = useState(0);
@@ -783,6 +831,7 @@ const WarPyanitsaArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
 
   const startStakedMatch = () => {
     if (!placeWager(stake, 'Пьяница')) return;
+    setRemaining(0);
     foley.shuffle();
     const d = shuffleCards(createDeck('36'));
     setPDeck(d.slice(0, 18));
@@ -847,6 +896,16 @@ const WarPyanitsaArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
       setActiveStake(0);
     }
   };
+
+  // Every tick must read the committed decks from the preceding turn.
+  useEffect(() => {
+    if (!remaining || finished) return;
+    const timer = window.setTimeout(() => {
+      stepFlip();
+      setRemaining(n => n - 1);
+    }, remaining === 5 ? 0 : 260);
+    return () => window.clearTimeout(timer);
+  }, [remaining, finished, pDeck, aDeck]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -915,17 +974,15 @@ const WarPyanitsaArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
         </div>
 
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', justifyContent: 'center', zIndex: 2 }}>
-          <button type="button" className="apple-btn apple-btn-primary" disabled={finished} onClick={stepFlip}>
+          <button type="button" className="apple-btn apple-btn-primary" disabled={finished || remaining > 0} onClick={stepFlip}>
             Открыть карту
           </button>
           <button
             type="button"
             className="apple-btn"
-            disabled={finished}
+            disabled={finished || remaining > 0}
             style={{ color: '#FAF6EE' }}
-            onClick={() => {
-              for (let i = 0; i < 5; i++) setTimeout(() => stepFlip(), i * 130);
-            }}
+            onClick={() => setRemaining(5)}
           >
             ×5 ходов
           </button>

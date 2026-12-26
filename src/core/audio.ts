@@ -225,6 +225,7 @@ class FoleyAudioEngine {
 
   /** Warm club win chord */
   winChime() {
+    window.dispatchEvent(new Event('carta:reward'));
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;

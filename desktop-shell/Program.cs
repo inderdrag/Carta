@@ -285,7 +285,10 @@ internal sealed class CartaMainForm : Form
                 }
             };
 
-            _webView.Source = new Uri(_serverUrl);
+            // Keep the same storage origin across restarts. The loopback server is only for Edge fallback.
+            _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                "carta.example", _distDir, CoreWebView2HostResourceAccessKind.Deny);
+            _webView.Source = new Uri("https://carta.example/index.html");
         }
         catch
         {

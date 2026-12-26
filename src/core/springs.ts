@@ -13,8 +13,8 @@ export const SPRING_UI = {
 
 export const SPRING_SHEET = {
   type: 'spring' as const,
-  bounce: 0.08,
-  duration: 0.34,
+  bounce: 0.16,
+  duration: 0.48,
 };
 
 export const SPRING_CARD_DEAL = {

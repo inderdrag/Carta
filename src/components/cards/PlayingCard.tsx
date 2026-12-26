@@ -12,6 +12,7 @@ import {
   createVelocityTracker,
   projectMomentum,
 } from '../../core/springs';
+import { useEffects } from '../Effects';
 import { CardFaceArtwork } from './CardArt';
 
 export type CardSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -56,16 +57,16 @@ export function getScaledCardDims(size: CardSize, scale: number) {
 
 const FLIGHT_SPRING = {
   type: 'spring' as const,
-  stiffness: 350,
-  damping: 29,
-  mass: 0.78,
+  stiffness: 305,
+  damping: 25,
+  mass: 0.86,
 };
 
 const FLIP_SPRING = {
   type: 'spring' as const,
-  stiffness: 310,
-  damping: 27,
-  mass: 0.8,
+  stiffness: 245,
+  damping: 23,
+  mass: 0.85,
 };
 
 export interface PlayingCardProps {
@@ -116,6 +117,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   className,
   badge,
 }) => {
+  const { enabled } = useEffects();
+  const suppressClick = useRef(false);
   const uid = useId().replace(/:/g, '');
   const vpScale = useCardViewportScale();
   const dims = getScaledCardDims(size, vpScale);
@@ -144,6 +147,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     }
   };
 
+  useEffect(() => () => {
+    hoveredZoneRef.current?.removeAttribute('data-drop-hover');
+  }, []);
+
   const findDropZoneUnder = (clientX: number, clientY: number): HTMLElement | null => {
     const stack = document.elementsFromPoint(clientX, clientY);
     for (const el of stack) {
@@ -154,7 +161,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!interactive) return;
+    if (!interactive || !e.isPrimary || e.button !== 0) return;
+    suppressClick.current = false;
     setIsPressed(true);
     if (canDrag) {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -164,6 +172,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive || !e.isPrimary) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const relY = (e.clientY - rect.top) / Math.max(rect.height, 1);
@@ -175,6 +184,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
 
       if (!grabStartRef.current.moved && Math.hypot(dx, dy) > 7) {
         grabStartRef.current.moved = true;
+        suppressClick.current = true;
         onDragStartCard?.();
       }
       if (grabStartRef.current.moved) {
@@ -200,7 +210,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       }
     }
 
-    if (interactive) {
+    if (interactive && enabled) {
       setTilt({
         rx: (0.5 - relY) * 10,
         ry: (relX - 0.5) * 12,
@@ -211,14 +221,15 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
     setIsPressed(false);
-    if (grabStartRef.current && canDrag) {
+    if (grabStartRef.current) {
       const { moved, startY, startX } = grabStartRef.current;
       const dy = e.clientY - startY;
       const dx = e.clientX - startX;
       const { vy, speed } = velocityRef.current.getVelocity();
       grabStartRef.current = null;
-      const droppedZone = hoveredZoneRef.current;
+      const droppedZone = moved && draggableZone ? findDropZoneUnder(e.clientX, e.clientY) : null;
       clearHoveredZone();
       setDragOffset(null);
       setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 30 });
@@ -256,7 +267,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     }
   };
 
-  const handleClick = () => {
+  const handleClick = (event: React.MouseEvent) => {
+    if (suppressClick.current) {
+      event.stopPropagation();
+      suppressClick.current = false;
+      return;
+    }
     if (!interactive || !onClick) return;
     onClick();
   };
@@ -265,7 +281,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   const hoverScale = isPressed ? 0.965 : isHovered && interactive ? 1.038 : 1;
 
   const initialAnim =
-    dealFrom === 'none'
+    !enabled || dealFrom === 'none'
       ? false
       : dealFrom === 'top'
         ? { opacity: 0, x: 180, y: -110, scale: 0.78, rotate: -14 }
@@ -295,10 +311,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       exit={{ opacity: 0, scale: 0.8, y: -30, transition: { duration: 0.18 } }}
       transition={{
         ...FLIGHT_SPRING,
-        delay: dealIndex > 0 ? Math.min(dealIndex * 0.085, 0.72) : 0,
+        delay: initialAnim && dealIndex > 0 ? Math.min(dealIndex * 0.06, 0.48) : 0,
         layout: FLIGHT_SPRING,
       }}
-      className={className}
+      className={`playing-card ${className ?? ''}`}
       style={{
         position: 'relative',
         width: dims.w,
@@ -311,12 +327,15 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       }}
     >
       <div
+        className="card-grip"
+        data-grabbed={Boolean(dragOffset)}
         onPointerEnter={handlePointerEnter}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
           grabStartRef.current = null;
+          setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 30 });
           clearHoveredZone();
           setDragOffset(null);
           setIsPressed(false);
@@ -342,11 +361,11 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           touchAction: canDrag ? 'none' : 'manipulation',
           cursor: interactive ? (dragOffset ? 'grabbing' : canDrag ? 'grab' : 'pointer') : 'default',
           perspective: 850,
-          pointerEvents: 'auto',
+          pointerEvents: dragOffset ? 'none' : 'auto',
           transform: dragOffset
-            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) rotate(${Math.max(-14, Math.min(14, tilt.ry * 0.65))}deg) scale(1.07)`
-            : `translate3d(0, ${yLift}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${hoverScale})`,
-          transition: dragOffset ? 'none' : 'transform 190ms cubic-bezier(0.2, 0.9, 0.3, 1)',
+            ? `perspective(920px) translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) rotate(${Math.max(-14, Math.min(14, tilt.ry * 0.65))}deg) scale(1.07)`
+            : `perspective(920px) translate3d(0, ${yLift}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${hoverScale})`,
+          transition: dragOffset ? 'none' : 'transform 280ms cubic-bezier(0.18, 1.24, 0.32, 1)',
         }}
       >
         <motion.div
@@ -360,9 +379,9 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             borderRadius: dims.radius,
             transformStyle: 'preserve-3d',
             boxShadow: dragOffset
-              ? '0 32px 58px -8px rgba(2, 7, 5, 0.86), 0 12px 24px -4px rgba(2, 7, 5, 0.55)'
+              ? `${8 - tilt.ry * 0.7}px ${28 + tilt.rx * 0.4}px 36px -7px #020705a8, 2px 9px 16px -5px #02070575`
               : selected || (isHovered && interactive)
-                ? '0 24px 44px -8px rgba(2, 8, 5, 0.82), 0 8px 18px -4px rgba(2, 8, 5, 0.48), 0 0 0 2px rgba(200, 159, 83, 0.88)'
+                ? `${5 - tilt.ry}px ${16 + tilt.rx}px 23px -6px #020805b0, 1px 5px 10px -3px #02080587, 0 0 0 2px #e6bf77`
                 : highlighted
                   ? '0 0 0 2px rgba(200, 159, 83, 0.92), 0 14px 28px -4px rgba(200, 159, 83, 0.28), 0 8px 18px -4px rgba(3, 9, 6, 0.62)'
                   : playable

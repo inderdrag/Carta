@@ -189,12 +189,13 @@ export const SitGoTournamentModal: React.FC<{ open: boolean; onClose: () => void
           }}
         >
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
             className="apple-sheet"
+            role="dialog" aria-modal="true" aria-label="Кубок Carta" tabIndex={-1}
             style={{
               width: '100%',
               maxWidth: 1080,

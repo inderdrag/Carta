@@ -83,12 +83,13 @@ export const DeckAtelierModal: React.FC<{
             role="dialog"
             aria-modal="true"
             aria-label="Carta • Ателье Колоды и Рубашек"
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.98 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
             className="apple-sheet"
+            tabIndex={-1}
             style={{
               width: '100%',
               maxWidth: 1080,

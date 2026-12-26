@@ -108,6 +108,7 @@ function useCtrlZUndo(onUndo: () => void, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const handler = (e: KeyboardEvent) => {
+      if (document.querySelector('[aria-modal="true"]')) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ') {

@@ -1,0 +1,259 @@
+/* Scene light is painted behind the play area. Only its transform changes on pointer movement. */
+:root {
+  --beam: #ffe2aa;
+  --halo: #438d70;
+  --rim: #e8c588;
+  --shade: #02070599;
+  --room: #080f0e;
+  --lift: cubic-bezier(.2,.8,.23,1);
+}
+[data-theme="ivory"] {
+  --halo: #d3b788;
+  --shade: #3a281a30;
+  --room: #eae3d8;
+}
+[data-theme="obsidian"] { --halo: #536884; --room: #07090d; }
+[data-felt="navy"] { --beam: #e2efff; --rim: #d0d6df; }
+[data-felt="bordeaux"] { --beam: #ffce91; }
+
+body {
+  background:
+    radial-gradient(ellipse at 18% 0%, color-mix(in srgb,var(--halo) 21%,transparent), transparent 56%),
+    radial-gradient(ellipse at 92% 70%, #cb97580b, transparent 52%),
+    linear-gradient(147deg,var(--bg-canvas),var(--room)) fixed;
+  background-attachment: fixed;
+}
+.apple-toolbar {
+  background-image: linear-gradient(105deg,#ffdf9a0d,transparent 58%,#eac88d09);
+  box-shadow: inset 0 -1px #e6cd9321,0 6px 24px #00000014;
+}
+.apple-toolbar .font-display { text-shadow: 0 1px 14px #ebce8426; }
+.apple-toolbar [role=button], .apple-segmented, .apple-surface {
+  box-shadow: inset 0 1px #fff1ca12, 0 4px 12px #00000012;
+}
+.apple-segment[data-active=true] {
+  background-image: linear-gradient(150deg,#d9b6772a,#b9945710);
+  border-color: #cbac6954;
+}
+.apple-segmented { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.apple-btn {
+  box-shadow: inset 0 1px #fff8df18, 0 2px 6px #0002;
+  transition: translate 180ms var(--lift), box-shadow 180ms ease, filter 160ms ease, transform 130ms ease, background-color 160ms ease;
+}
+.apple-btn:is(.apple-btn-brass,.apple-btn-emerald,.apple-btn-primary) {
+  background-image: linear-gradient(112deg,transparent 23%,#fff5ce45 45%,transparent 62%), linear-gradient(#ffffff24,#00000010);
+  background-size: 270% 100%,100% 100%;
+  background-position: 100% 0,0 0;
+  box-shadow: inset 0 1px 1px #fff7cf66,inset 0 -2px 2px #32160430,0 4px 10px #0004;
+}
+.apple-btn-brass { background-color: #dfb86e; }
+.apple-btn:hover:enabled {
+  translate: 0 -1.5px;
+  filter: brightness(1.09);
+  box-shadow: inset 0 1px #fff6cf44,0 5px 14px #0003,0 0 16px #f4ce7919;
+}
+.apple-btn:is(.apple-btn-brass,.apple-btn-emerald,.apple-btn-primary):hover:enabled {
+  animation: polish .58s var(--lift) both;
+}
+.apple-btn:active:enabled { translate: 0 1px; }
+@keyframes polish { from { background-position: 100% 0,0 0; } to { background-position: 0 0,0 0; } }
+button:not(.apple-btn,.apple-segment):enabled:hover { filter: brightness(1.12); }
+.apple-sheet button:not(.apple-btn),.ambience-menu button:not(.apple-btn) {
+  transition: filter .16s,translate .16s,box-shadow .16s;
+}
+.apple-sheet button:active:enabled,.ambience-menu button:active:enabled { translate: 0 1.5px; }
+
+/* Highlight and contact shadows on the gallery's miniature felt surfaces. */
+.game-tile {
+  --cloth: url('/v3/textures/felt-emerald.jpg');
+  box-shadow: inset 0 1px #fff3cc0d, 0 8px 22px -12px var(--shade);
+  transition: translate .32s var(--lift),box-shadow .32s,border-color .2s;
+}
+.game-tile[data-category=casino] { --cloth: url('/v3/textures/felt-burgundy.jpg'); --beam: #ffc083; }
+.game-tile[data-category=tricks] { --cloth: url('/v3/textures/felt-navy.jpg'); --beam: #dbeaff; }
+.game-tile[data-category=solitaire] { --cloth: url('/v3/textures/felt-obsidian.jpg'); --beam: #ffdf97; }
+.game-tile[data-category=rummy] { --cloth: url('/v3/textures/felt-navy.jpg'); --beam: #88ffe7; }
+.game-tile:is(:hover,:focus-visible) {
+  translate: 0 -4px;
+  box-shadow: inset 0 1px #ffffdb24,0 16px 28px -14px var(--shade),0 0 24px #efc4660b;
+}
+.gallery-felt {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 44% 34%,#ffffff04, #01070499 88%),var(--cloth) center/370px;
+  box-shadow: inset 0 6px 24px #03050391,inset 0 0 0 1px #edce922f;
+}
+.gallery-felt::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #eac28042;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.gallery-felt > div { transition: transform 390ms var(--lift),filter 350ms !important; }
+.game-tile:hover .gallery-felt > div { filter: drop-shadow(4px 11px 6px #05080455); }
+.empty-search { grid-column: 1/-1; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8vh 0; }
+
+/* Balanced fill keeps the lower edge and dark suits legible in all four halls. */
+:is(.felt-arena,.burgundy-arena,.poker-oval-felt) {
+  isolation: isolate;
+  background-image:
+    radial-gradient(ellipse 75% 82% at 44% 35%,transparent 19%, #02080627 64%,#01050396 100%),
+    linear-gradient(128deg,#fff1bc0c,#00000020 48%,#8bcfdf0a),
+    var(--table-felt-img,url('/v3/textures/felt-emerald.jpg'));
+  background-size: 100% 100%,100% 100%,420px 420px;
+  background-repeat: no-repeat,no-repeat,repeat;
+  box-shadow: inset 0 15px 32px #0009,inset 0 -6px 24px #0005,inset 0 0 0 1px #ecd59a78,0 18px 42px -10px var(--shade);
+  color: #faf6ee;
+}
+.burgundy-arena { --table-felt-img: url('/v3/textures/felt-burgundy.jpg'); --beam: #ffd194; }
+:is(.felt-arena,.burgundy-arena) {
+  border: 7px solid transparent;
+  background-image:
+    radial-gradient(ellipse 72% 78% at 48% 41%,#ffffff03,#02100b42 62%,#020503a3 100%),
+    linear-gradient(160deg,#fff7ce0d,#06060947),
+    var(--table-felt-img,url('/v3/textures/felt-emerald.jpg')),
+    linear-gradient(125deg,#ffc07929,#00000067 38%,#ffb35a16 77%,#12050092),
+    url('/v3/textures/rail-walnut.jpg');
+  background-origin: padding-box,padding-box,padding-box,border-box,border-box;
+  background-clip: padding-box,padding-box,padding-box,border-box,border-box;
+  background-size: 100% 100%,100% 100%,420px 420px,100% 100%,380px 380px;
+  background-repeat: no-repeat,no-repeat,repeat,no-repeat,repeat;
+}
+:is(.felt-arena,.burgundy-arena)::before {
+  inset: 12px;
+  z-index: -1;
+  border-color: color-mix(in srgb,var(--rim) 36%, transparent);
+}
+:is(.felt-arena,.burgundy-arena,.gallery-felt,.poker-oval-felt,.apple-sheet,.ambience-menu)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 48% 48% at 50% 50%,var(--beam),transparent 100%);
+  opacity: .16;
+  transform: translate3d(var(--lamp-x,-7%),var(--lamp-y,-9%),0);
+  transition: transform 770ms cubic-bezier(.16,.76,.22,1), opacity .36s ease;
+}
+.poker-oval-felt::after {
+  /* Do not clip player seats that extend past the oval. */
+  clip-path: inset(0 round 9999px);
+  transform: none;
+  background: radial-gradient(ellipse 38% 50% at calc(50% + var(--lamp-x,0%)) 45%,var(--beam),transparent);
+}
+.game-tile:hover .gallery-felt::after { opacity: .28; }
+.game-scene { position: relative; transform-origin: 50% 35%; }
+.light-shaft {
+  pointer-events: none;
+  position: absolute;
+  inset: 46px 0 0;
+  overflow: hidden;
+  z-index: 9;
+  border-radius: 26px;
+  mask-image: radial-gradient(ellipse at 42% 34%,black 12%,transparent 73%);
+}
+.light-shaft::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg,transparent 23%,#fff0b90c 36%,#ffe8ba05 39%,#ffebc20f 48%,transparent 61%);
+  animation: drifting-light 15s ease-in-out infinite alternate;
+}
+.light-shaft i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--beam);
+  box-shadow: 0 0 5px 1px #ffdb9066;
+  animation: floating-dust linear infinite;
+}
+@keyframes drifting-light {
+  from { transform: translateX(-8%); opacity: .48; }
+  to { transform: translateX(10%); opacity: 1; }
+}
+@keyframes floating-dust {
+  0%,100% { opacity: 0; }
+  35% { opacity: .58; }
+  58% { transform: translate3d(22px,-42px,0) scale(.7); opacity: .16; }
+  80% { opacity: .37; }
+  100% { transform: translate3d(11px,-87px,0); }
+}
+body:has([aria-modal=true]) .light-shaft { visibility: hidden; }
+body:has([aria-modal=true]) .light-shaft i,body:has([aria-modal=true]) .light-shaft::before { animation-play-state: paused; }
+.durak-hand > div:last-child,.opponent-hand > div:last-child { flex-shrink: 0; }
+.opponent-hand { min-width: 0; }
+@media (max-height: 820px) {
+  .trick-arena { gap: .45rem !important; padding: 1rem !important; }
+  .felt-arena.arena-docked { --arena-docked-height: max(360px,calc(100dvh - 228px)); }
+}
+@media (max-width: 850px) {
+  .apple-toolbar { padding-inline: .8rem !important; }
+  .apple-toolbar .font-display { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32vw; }
+  .apple-toolbar button { white-space: nowrap; }
+}
+.game-scene :is(.felt-arena,.burgundy-arena,.poker-oval-felt)::after { animation: lights-up .94s ease-out; }
+@keyframes lights-up { 0% { opacity: 0 } 36% { opacity: .28 } 100% { opacity: .16 } }
+.cinema-vignette {
+  background: radial-gradient(ellipse 60% 54% at 50% 50%, #ffcf7009 8%, transparent 42%,#05070485);
+  transition: opacity .55s ease;
+}
+.reward-light { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 500; }
+.playing-card:has([data-grabbed=true]) { z-index: 500 !important; }
+.durak-hand > div:has([data-grabbed=true]),.durak-hand > div:hover { z-index: 501 !important; }
+.durak-hand { padding-bottom: 12px; }
+[data-drop-hover=true] { background-color: #f9d78517; }
+@media (max-height: 800px) {
+  .durak-arena { padding: .8rem 1.1rem !important; gap: .3rem !important; }
+  .durak-hand { min-height: 0 !important; }
+  .durak-arena [data-drop-zone=durak-table] { min-height: 142px !important; }
+  .durak-arena [data-drop-zone=durak-table] > div { height: 142px !important; }
+}
+
+/* The light and the leading edge sit behind the dialog contents. */
+body:has([aria-modal=true]) { overflow: hidden; }
+div:has(> .apple-sheet[aria-modal=true]) {
+  background-image: radial-gradient(ellipse at 50% 36%,transparent 14%,#02060570 100%) !important;
+}
+.apple-sheet,.ambience-menu {
+  position: relative;
+  isolation: isolate;
+  border-color: #d9b57469 !important;
+  box-shadow: inset 0 1px #fff0c936,inset 0 -1px #fff0cb0f,0 32px 85px -16px #000a,0 0 36px #dfbe6e0a !important;
+  background-image: linear-gradient(132deg,#f9df9c0d,transparent 44%,#00000012) !important;
+}
+.apple-sheet::after,.ambience-menu::after {
+  opacity: .065;
+  inset: 20% 25%;
+  background: radial-gradient(ellipse closest-side,#ffd589,transparent);
+}
+.apple-sheet::before,.ambience-menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 1px;
+  left: 8%;
+  right: 8%;
+  background: linear-gradient(90deg,transparent,#ffe9a8,transparent);
+  animation: rim-in .72s var(--lift);
+  pointer-events: none;
+}
+@keyframes rim-in { from { transform: scaleX(.05); opacity: .1; } }
+.apple-sheet:focus { outline: none; }
+.rules-sheet { max-height: 90dvh; overflow-y: auto; overflow-x: hidden; }
+.ambience-menu { overflow-x: hidden; overflow-y: auto; max-height: calc(100dvh - 65px); color: #faf6ee; }
+.effect-choice {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid #ffe7b228; padding-top: 10px; font-size: .79rem;
+}
+.effect-choice button { font-size: .74rem; padding: .3rem .6rem; }
+.effect-choice [aria-pressed=true] { border-color: #c89f53; color: #f1ce85; background: #c89f5321; }
+[data-effects=off] *, [data-effects=off] *::before,[data-effects=off] *::after {
+  animation: none !important;
+  transition-duration: 0ms !important;
+}
+[data-effects=off] .apple-btn:hover,[data-effects=off] .game-tile:hover { translate: none; }
+[data-effects=off] .gallery-felt > div { transform: none !important; }
+[data-effects=off] .apple-sheet { backdrop-filter: none; }

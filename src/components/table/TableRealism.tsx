@@ -105,9 +105,9 @@ export const ClayChipStack: React.FC<{
                 src={`./v3/chips/chip-${denom}.png`}
                 alt={`${denom}`}
                 draggable={false}
-                initial={flyFrom === 'none' ? false : { y: -12, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: i * 0.035, type: 'spring', stiffness: 420, damping: 28 }}
+                initial={flyFrom === 'none' ? false : { y: -24 - i * 2, x: (colIdx % 2 ? -1 : 1) * 9, rotate: -25, opacity: 0 }}
+                animate={{ y: 0, x: 0, rotate: 0, opacity: 1 }}
+                transition={{ delay: (i + colIdx) * 0.038, type: 'spring', stiffness: 510, damping: 21, mass: 0.65 }}
                 style={{
                   position: 'absolute',
                   left: 0,
