@@ -361,6 +361,9 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
         }
       />
 
+      {/* Dramatic Cinema Spotlight Vignette during Blackjack resolution */}
+      <div className="cinema-vignette" style={{ opacity: phase === 'resolved' ? 1 : 0 }} />
+
       {/* Sculptural Curved Deep Emerald Baize Casino Table */}
       <div
         className="felt-arena arena-docked"
@@ -550,7 +553,7 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
       </div>
 
       {/* Floating Frosted Bottom Action Dock (Exact Stitch Footer) */}
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
+      <div style={{ position: 'relative', zIndex: 25, display: 'flex', justifyContent: 'center' }}>
         <div
           style={{
             display: 'inline-flex',
@@ -860,8 +863,11 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
         onOpenWallet={onOpenWallet}
       />
 
-      {/* Main Poker Salon Arena — Sleek Horizontal Oval Fitting 100% Inside One Screen */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0.15rem 0' }}>
+      {/* Dramatic Cinema Spotlight Vignette during All-In or Showdown */}
+      <div className="cinema-vignette" style={{ opacity: isAllInActive || street === 'showdown' ? 1 : 0 }} />
+
+      {/* Main Poker Salon Arena — Two-Layer 3D Leather + Walnut Oval Fitting 100% Inside One Screen */}
+      <div style={{ position: 'relative', zIndex: 20, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0.15rem 0' }}>
         {/* Upper Arc: 3 Translucent Opponent Plaques */}
         <div
           style={{
@@ -956,19 +962,20 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
           ))}
         </div>
 
-        {/* Architectural Dark Walnut Rail & Wide Pine-Emerald Oval Table */}
-        <div className="walnut-rail" style={{ width: '100%', maxWidth: 1180 }}>
-          <div
-            className="poker-oval-felt"
-            style={{
-              padding: '2.1rem 2.4rem 2.4rem',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.9rem',
-            }}
-          >
+        {/* Two-Layer 3D Poker Table Rail: Padded Italian Saddle Leather + Polished Walnut Burl */}
+        <div className="poker-leather-bolster" style={{ width: '100%', maxWidth: 1200 }}>
+          <div className="walnut-rail">
+            <div
+              className="poker-oval-felt"
+              style={{
+                padding: '2.05rem 2.4rem 2.35rem',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.85rem',
+              }}
+            >
             {/* 5 Community Card Slots */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
               {[0, 1, 2, 3, 4].map((slot) => {
@@ -1027,6 +1034,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                 {banner}
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -1088,7 +1096,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
       </div>
 
       {/* Sleek Frosted-Glass Apple Action Dock Along Bottom Edge */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '0.25rem' }}>
+      <div style={{ position: 'relative', zIndex: 25, display: 'flex', justifyContent: 'center', marginTop: '0.25rem' }}>
         <div
           style={{
             display: 'inline-flex',

@@ -469,76 +469,76 @@ export const CardFaceArtwork: React.FC<{
   const courtClipTop = `clip-top-${uid}`;
   const brass = '#C69A48';
 
-  // Numbered cards 2..10 — Museum-Grade Copperplate Engraved Vector SVG (Infinite Resolution)
+  // Numbered cards 2..10 — High-Contrast Museum Copperplate Vector SVG (Ultra-Legible at Every Size)
   if (rank >= 2 && rank <= 10) {
     const pips = PIP_LAYOUTS[rank] ?? [];
     const rankStr = String(rank);
-    const pipScale = rank >= 9 ? 0.88 : rank >= 7 ? 0.94 : 1.02;
+    const pipScale = rank >= 9 ? 0.94 : rank >= 7 ? 1.0 : 1.1;
 
     return (
       <svg viewBox="0 0 200 280" width="100%" height="100%" aria-hidden="true" style={{ display: 'block' }}>
         {/* Pure Warm Ivory Cotton Paper */}
         <rect x="0" y="0" width="200" height="280" fill="#FAF6EE" />
 
-        {/* Ornate Antique-Gold Engraved Filigree Frame with Corner Index Cutaways */}
+        {/* Ornate Antique-Gold Engraved Filigree Frame with Generous Corner Index Cutaways */}
         <path
-          d="M 44 12 H 184 A 4 4 0 0 1 188 16 V 202 H 162 A 6 6 0 0 0 156 208 V 268 H 16 A 4 4 0 0 1 12 264 V 78 H 38 A 6 6 0 0 0 44 72 Z"
+          d="M 52 12 H 184 A 4 4 0 0 1 188 16 V 192 H 154 A 6 6 0 0 0 148 198 V 268 H 16 A 4 4 0 0 1 12 264 V 88 H 46 A 6 6 0 0 0 52 82 Z"
           fill="none"
           stroke={brass}
-          strokeWidth="1.45"
-          opacity="0.86"
+          strokeWidth="1.5"
+          opacity="0.88"
         />
         <path
-          d="M 48 16 H 180 A 3 3 0 0 1 183 19 V 198 H 159 A 7 7 0 0 0 152 205 V 264 H 20 A 3 3 0 0 1 17 261 V 82 H 41 A 7 7 0 0 0 48 75 Z"
+          d="M 56 16 H 180 A 3 3 0 0 1 183 19 V 188 H 151 A 7 7 0 0 0 144 195 V 264 H 20 A 3 3 0 0 1 17 261 V 92 H 49 A 7 7 0 0 0 56 85 Z"
           fill="none"
           stroke="#19191C"
-          strokeWidth="0.6"
+          strokeWidth="0.65"
           opacity="0.3"
         />
 
         {/* Delicate Brass Corner Rosette Filigree (Top-Right & Bottom-Left) */}
-        <g stroke={brass} fill="none" strokeWidth="1.15" opacity="0.78">
+        <g stroke={brass} fill="none" strokeWidth="1.2" opacity="0.8">
           <path d="M 166 16 Q 183 16 183 33" />
-          <circle cx="177" cy="22" r="2.2" fill={brass} />
+          <circle cx="177" cy="22" r="2.3" fill={brass} />
           <path d="M 34 264 Q 17 264 17 247" />
-          <circle cx="23" cy="258" r="2.2" fill={brass} />
+          <circle cx="23" cy="258" r="2.3" fill={brass} />
         </g>
 
-        {/* Top-Left Razor-Sharp Serif Index & Suit Pip */}
-        <g transform="translate(24, 37)">
+        {/* Top-Left Bold High-Contrast Serif Index & Suit Pip (100% legible in Solitaire cascades!) */}
+        <g transform="translate(27, 41)">
           <text
             x="0"
             y="0"
             textAnchor="middle"
             fill={suitColor}
             fontFamily="Gelasio, Georgia, serif"
-            fontWeight="700"
-            fontSize={rank === 10 ? '26' : '29'}
-            letterSpacing={rank === 10 ? '-1.8' : '0'}
+            fontWeight="800"
+            fontSize={rank === 10 ? '31' : '35'}
+            letterSpacing={rank === 10 ? '-2.2' : '0'}
           >
             {rankStr}
           </text>
-          <g transform="translate(0, 20)">
-            <SuitShape suit={suit} fill={suitColor} scale={0.68} />
+          <g transform="translate(0, 23)">
+            <SuitShape suit={suit} fill={suitColor} scale={0.82} />
           </g>
         </g>
 
         {/* Bottom-Right 180° Inverted Index & Suit Pip */}
-        <g transform="translate(176, 243) rotate(180)">
+        <g transform="translate(173, 239) rotate(180)">
           <text
             x="0"
             y="0"
             textAnchor="middle"
             fill={suitColor}
             fontFamily="Gelasio, Georgia, serif"
-            fontWeight="700"
-            fontSize={rank === 10 ? '26' : '29'}
-            letterSpacing={rank === 10 ? '-1.8' : '0'}
+            fontWeight="800"
+            fontSize={rank === 10 ? '31' : '35'}
+            letterSpacing={rank === 10 ? '-2.2' : '0'}
           >
             {rankStr}
           </text>
-          <g transform="translate(0, 20)">
-            <SuitShape suit={suit} fill={suitColor} scale={0.68} />
+          <g transform="translate(0, 23)">
+            <SuitShape suit={suit} fill={suitColor} scale={0.82} />
           </g>
         </g>
 
@@ -550,7 +550,7 @@ export const CardFaceArtwork: React.FC<{
           >
             <SuitShape suit={suit} fill={suitColor} scale={pipScale} />
             <g opacity="0.2">
-              <SuitShape suit={suit} fill="#EAD19A" scale={pipScale * 0.4} />
+              <SuitShape suit={suit} fill="#EAD19A" scale={pipScale * 0.38} />
             </g>
           </g>
         ))}

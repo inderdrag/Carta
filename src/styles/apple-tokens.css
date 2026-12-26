@@ -360,23 +360,27 @@ body {
   border-color: var(--border-subtle);
 }
 
-/* Photorealistic PBR Wool Baize & Overhead Club Lamp Arena */
+/* Photorealistic PBR Wool Baize + Recessed 3D Walnut Bevel + Overhead Club Lamp */
 .felt-arena {
   position: relative;
   width: 100%;
   min-height: var(--arena-min-height) !important;
   background-color: #0e2c20;
   background-image:
-    var(--table-surface, radial-gradient(ellipse 68% 58% at 50% 38%, rgba(255, 240, 200, 0.1) 0%, rgba(16, 52, 38, 0.34) 48%, rgba(5, 16, 11, 0.78) 100%)),
+    radial-gradient(ellipse 56% 46% at 50% 34%, rgba(255, 236, 184, 0.13) 0%, rgba(255, 232, 178, 0.04) 38%, rgba(4, 13, 9, 0.62) 86%, rgba(2, 8, 5, 0.86) 100%),
+    var(--table-surface, radial-gradient(ellipse 68% 58% at 50% 38%, rgba(255, 240, 200, 0.08) 0%, rgba(16, 52, 38, 0.28) 48%, rgba(5, 16, 11, 0.72) 100%)),
     var(--table-felt-img, url('/v3/textures/felt-emerald.jpg'));
-  background-size: 100% 100%, 420px 420px;
-  background-repeat: no-repeat, repeat;
-  border-radius: 22px;
-  border: 1px solid rgba(200, 159, 83, 0.26);
+  background-size: 100% 100%, 100% 100%, 400px 400px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  border-radius: 26px;
+  border: 6px solid #1f140e;
+  outline: 1px solid rgba(212, 172, 96, 0.34);
   box-shadow:
-    0 32px 68px -16px rgba(3, 9, 6, 0.85),
-    inset 0 1px 0 rgba(235, 204, 134, 0.34),
-    inset 0 0 80px rgba(3, 10, 7, 0.52);
+    0 36px 76px -14px rgba(2, 7, 5, 0.92),
+    inset 0 22px 46px rgba(2, 8, 5, 0.74),
+    inset 0 -14px 32px rgba(2, 8, 5, 0.54),
+    inset 0 0 0 1.5px rgba(218, 178, 98, 0.32),
+    inset 0 0 0 5px rgba(10, 20, 15, 0.42);
   color: #faf6ee;
   overflow: hidden;
 }
@@ -391,61 +395,136 @@ body {
   inset: 16px;
   border-radius: 14px;
   border: 1px solid var(--table-ring, rgba(200, 159, 83, 0.34));
-  box-shadow: inset 0 1px 0 rgba(250, 232, 184, 0.14);
+  box-shadow: inset 0 1px 0 rgba(250, 232, 184, 0.16);
   pointer-events: none;
+  z-index: 1;
 }
 
-/* Photorealistic French-Polished Walnut Burl + Saddle Leather Poker Rail */
+/* Overhead Warm Lamp Atmospheric Glow */
+.felt-arena::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 46% 36% at 50% 24%, rgba(255, 235, 186, 0.09) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Two-Layer 3D Casino Poker Bolster: Italian Saddle Leather Outer Cushion + French-Polished Walnut Racetrack */
+.poker-leather-bolster {
+  width: 100%;
+  border-radius: 9999px;
+  padding: 13px;
+  background-color: #191311;
+  background-image:
+    linear-gradient(170deg, rgba(255, 240, 215, 0.14) 0%, rgba(22, 16, 14, 0.18) 38%, rgba(5, 3, 2, 0.72) 100%),
+    url('/v3/textures/rail-leather.jpg');
+  background-size: 100% 100%, 340px 340px;
+  background-repeat: no-repeat, repeat;
+  border: 1px solid rgba(255, 232, 194, 0.14);
+  box-shadow:
+    0 42px 86px -14px rgba(1, 6, 4, 0.94),
+    0 14px 28px -6px rgba(0, 0, 0, 0.72),
+    inset 0 3px 5px rgba(255, 240, 214, 0.18),
+    inset 0 -5px 12px rgba(0, 0, 0, 0.85);
+}
+
 .walnut-rail {
   width: 100%;
   background-color: #1f130d;
   background-image:
-    linear-gradient(160deg, rgba(255, 232, 188, 0.18) 0%, rgba(30, 18, 12, 0.22) 45%, rgba(8, 4, 2, 0.65) 100%),
+    linear-gradient(160deg, rgba(255, 232, 188, 0.22) 0%, rgba(30, 18, 12, 0.18) 42%, rgba(8, 4, 2, 0.68) 100%),
     url('/v3/textures/rail-walnut.jpg');
-  background-size: 100% 100%, 420px 420px;
+  background-size: 100% 100%, 400px 400px;
   background-repeat: no-repeat, repeat;
   border-radius: 9999px;
-  padding: 18px;
-  border: 1px solid rgba(212, 172, 96, 0.34);
+  padding: 15px;
+  border: 1px solid rgba(212, 172, 96, 0.42);
   box-shadow:
-    0 36px 72px -16px rgba(3, 9, 6, 0.9),
-    inset 0 2px 3px rgba(255, 235, 194, 0.26),
-    inset 0 -3px 8px rgba(0, 0, 0, 0.78);
+    inset 0 2px 4px rgba(255, 238, 198, 0.3),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.82),
+    0 4px 12px rgba(0, 0, 0, 0.68);
 }
 
 .poker-oval-felt {
-  min-height: clamp(275px, calc(100dvh - 465px), 425px) !important;
+  position: relative;
+  min-height: clamp(275px, calc(100dvh - 472px), 420px) !important;
   background-color: #0e2e21;
   background-image:
-    var(--table-surface, radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 240, 200, 0.1) 0%, rgba(15, 47, 34, 0.34) 55%, rgba(5, 16, 11, 0.76) 100%)),
+    radial-gradient(ellipse 58% 50% at 50% 42%, rgba(255, 236, 184, 0.14) 0%, rgba(255, 232, 178, 0.04) 44%, rgba(3, 11, 8, 0.68) 88%, rgba(1, 6, 4, 0.9) 100%),
+    var(--table-surface, radial-gradient(ellipse 68% 58% at 50% 42%, rgba(255, 240, 200, 0.08) 0%, rgba(15, 47, 34, 0.28) 55%, rgba(5, 16, 11, 0.72) 100%)),
     var(--table-felt-img, url('/v3/textures/felt-emerald.jpg'));
-  background-size: 100% 100%, 380px 380px;
-  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 360px 360px;
+  background-repeat: no-repeat, no-repeat, repeat;
   border-radius: 9999px;
   box-shadow:
-    inset 0 0 0 1.5px rgba(212, 172, 96, 0.44),
-    inset 0 0 0 5px rgba(10, 20, 15, 0.35),
-    inset 0 22px 48px rgba(3, 10, 7, 0.72);
+    inset 0 28px 54px rgba(1, 6, 4, 0.88),
+    inset 0 6px 16px rgba(0, 0, 0, 0.76),
+    inset 0 -14px 28px rgba(1, 6, 4, 0.56),
+    inset 0 0 0 1.5px rgba(220, 180, 102, 0.46),
+    inset 0 0 0 6px rgba(8, 18, 13, 0.44);
 }
 
-/* Velvet Burgundy Baccarat Table with Real Wool Velvet Grain */
+/* Velvet Burgundy Baccarat Table with 3D Recessed Walnut Frame & Overhead Lamp */
 .burgundy-arena {
   position: relative;
   width: 100%;
   min-height: var(--arena-min-height) !important;
   background-color: #1f0a10;
   background-image:
-    radial-gradient(ellipse 68% 56% at 50% 38%, rgba(255, 224, 184, 0.11) 0%, rgba(40, 12, 22, 0.38) 54%, rgba(10, 3, 6, 0.82) 100%),
+    radial-gradient(ellipse 56% 46% at 50% 34%, rgba(255, 224, 176, 0.14) 0%, rgba(40, 12, 22, 0.34) 50%, rgba(8, 2, 5, 0.86) 100%),
     url('/v3/textures/felt-burgundy.jpg');
-  background-size: 100% 100%, 420px 420px;
+  background-size: 100% 100%, 400px 400px;
   background-repeat: no-repeat, repeat;
-  border-radius: 22px;
-  border: 1px solid rgba(212, 172, 96, 0.38);
+  border-radius: 26px;
+  border: 6px solid #221310;
+  outline: 1px solid rgba(218, 178, 98, 0.4);
   box-shadow:
-    0 32px 68px -16px rgba(8, 3, 5, 0.88),
-    inset 0 1px 0 rgba(235, 204, 134, 0.36);
+    0 36px 76px -14px rgba(8, 2, 4, 0.92),
+    inset 0 22px 46px rgba(6, 1, 3, 0.78),
+    inset 0 -14px 32px rgba(6, 1, 3, 0.58),
+    inset 0 0 0 1.5px rgba(224, 184, 104, 0.38);
   color: #faf6ee;
   overflow: hidden;
+}
+
+/* Microscopic Air-Cushion Linen Emboss Texture Overlay for Playing Cards */
+.card-linen-grain {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(90, 74, 48, 0.018) 0px,
+      rgba(90, 74, 48, 0.018) 1px,
+      transparent 1px,
+      transparent 2px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(90, 74, 48, 0.016) 0px,
+      rgba(90, 74, 48, 0.016) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+  mix-blend-mode: multiply;
+}
+
+/* Subtle Brass Glint Shimmer for CNC Poker Markers */
+@keyframes brassGlint {
+  0%, 100% { filter: drop-shadow(0 4px 8px rgba(2, 8, 5, 0.75)) brightness(1); }
+  50% { filter: drop-shadow(0 5px 12px rgba(200, 159, 83, 0.35)) brightness(1.08); }
+}
+.brass-glint {
+  animation: brassGlint 4.2s ease-in-out infinite;
+}
+
+/* Dramatic Cinematic Room Spotlight Dimmer (All-In / Final Showdown) */
+.cinema-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: radial-gradient(ellipse 52% 48% at 50% 48%, transparent 24%, rgba(2, 7, 5, 0.56) 100%);
+  transition: opacity 420ms ease;
 }
 .burgundy-arena::before {
   content: '';

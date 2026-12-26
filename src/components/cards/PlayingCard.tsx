@@ -321,6 +321,20 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             transition: 'box-shadow 180ms cubic-bezier(0.2, 0.9, 0.3, 1)',
           }}
         >
+          {/* PHYSICAL 3D CARDSTOCK THICKNESS CORE (exact center Z=0 between front Z=+1 and back Z=-1) */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: dims.radius,
+              background: '#DED5C2',
+              border: '1px solid #C8BFA8',
+              transform: 'translateZ(0px)',
+              pointerEvents: 'none',
+            }}
+          />
+
           {/* FRONT FACE — Luxury Copperplate Engraved Card */}
           <div
             style={{
@@ -328,7 +342,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               inset: 0,
               borderRadius: dims.radius,
               backgroundColor: '#FAF6EE',
-              border: '1px solid rgba(200, 159, 83, 0.35)',
+              border: '1px solid rgba(200, 159, 83, 0.42)',
+              transform: 'translateZ(1px)',
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
               overflow: 'hidden',
@@ -425,28 +440,56 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               />
             )}
 
-            {/* Subtle paper specular sheen */}
+            {/* Microscopic Air-Cushion Linen Cotton Paper Grain */}
+            <div
+              className="card-linen-grain"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                zIndex: 3,
+              }}
+            />
+
+            {/* Dynamic Anisotropic Gold Foil Sheen (reacts to pointer tilt & hover) */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                zIndex: 4,
+                opacity: isHovered || dragOffset || highlighted ? (isHdPortraitCard ? 0.92 : 0.65) : 0.24,
+                mixBlendMode: 'soft-light',
+                background: `linear-gradient(${112 + tilt.ry * 2.2}deg, transparent ${Math.max(4, tilt.glareX - 28)}%, rgba(255, 224, 138, 0.48) ${Math.max(12, tilt.glareX - 6)}%, rgba(255, 252, 236, 0.85) ${tilt.glareX}%, rgba(214, 168, 76, 0.42) ${Math.min(88, tilt.glareX + 7)}%, transparent ${Math.min(98, tilt.glareX + 28)}%)`,
+                transition: dragOffset ? 'none' : 'opacity 180ms ease',
+              }}
+            />
+
+            {/* Subtle warm overhead paper highlight */}
             {interactive && (
               <div
                 style={{
                   position: 'absolute',
                   inset: 0,
                   pointerEvents: 'none',
-                  background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,252,242,0.32) 0%, rgba(255,255,255,0) 58%)`,
+                  zIndex: 4,
+                  background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,250,235,0.28) 0%, rgba(255,255,255,0) 56%)`,
                 }}
               />
             )}
           </div>
 
-          {/* BACK FACE — Luxury Guilloché Card Back */}
+          {/* BACK FACE — Luxury Guilloché Card Back with Linen & Metallic Foil Sheen */}
           <div
             style={{
               position: 'absolute',
               inset: 0,
               borderRadius: dims.radius,
               backgroundColor: '#FAF6EE',
-              border: '1px solid rgba(200, 159, 83, 0.35)',
-              transform: 'rotateY(180deg)',
+              border: '1px solid rgba(200, 159, 83, 0.42)',
+              transform: 'rotateY(180deg) translateZ(1px)',
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
               overflow: 'hidden',
@@ -463,6 +506,23 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
                 objectFit: 'cover',
                 display: 'block',
                 pointerEvents: 'none',
+              }}
+            />
+            <div
+              className="card-linen-grain"
+              aria-hidden="true"
+              style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                opacity: isHovered || dragOffset ? 0.88 : 0.28,
+                mixBlendMode: 'soft-light',
+                background: `linear-gradient(${115 + tilt.ry * 2.4}deg, transparent ${Math.max(4, tilt.glareX - 26)}%, rgba(255, 224, 138, 0.52) ${Math.max(12, tilt.glareX - 5)}%, rgba(255, 250, 225, 0.85) ${tilt.glareX}%, rgba(210, 162, 72, 0.45) ${Math.min(88, tilt.glareX + 6)}%, transparent ${Math.min(98, tilt.glareX + 26)}%)`,
+                transition: dragOffset ? 'none' : 'opacity 180ms ease',
               }}
             />
           </div>

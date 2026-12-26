@@ -40,12 +40,7 @@ function getStakeChipsForMode(mode: AccountMode): number[] {
 }
 
 const SALON_GLASS: React.CSSProperties = {
-  backgroundColor: '#123024',
-  backgroundImage:
-    'radial-gradient(ellipse 75% 65% at 50% 45%, rgba(250, 246, 238, 0.05) 0%, rgba(18, 48, 36, 0.25) 58%, rgba(8, 21, 16, 0.5) 100%)',
-  border: '1px solid rgba(200, 159, 83, 0.25)',
-  boxShadow: '0 32px 64px -16px rgba(4, 10, 7, 0.8), inset 0 1px 0 rgba(200, 159, 83, 0.24)',
-  borderRadius: 22,
+  borderRadius: 26,
 };
 
 const SALON_PILL: React.CSSProperties = {
@@ -878,6 +873,7 @@ const StoOdnoTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) 
 
       {/* Salon Felt Arena */}
       <div
+        className="felt-arena"
         style={{
           ...SALON_GLASS,
           position: 'relative',
@@ -2319,6 +2315,7 @@ const GinRummyTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
 
       {/* Salon Felt Arena */}
       <div
+        className="felt-arena"
         style={{
           ...SALON_GLASS,
           position: 'relative',

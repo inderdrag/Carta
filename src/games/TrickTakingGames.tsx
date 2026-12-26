@@ -938,19 +938,11 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
         className="felt-arena"
         style={{
           position: 'relative',
-          borderRadius: 22,
           padding: '1.35rem 1.45rem 1.45rem',
-          minHeight: 610,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           gap: '0.95rem',
-          backgroundColor: '#103224',
-          backgroundImage:
-            'radial-gradient(ellipse 72% 64% at 50% 48%, rgba(250, 246, 238, 0.055) 0%, rgba(16, 50, 36, 0.24) 58%, rgba(7, 20, 14, 0.5) 100%)',
-          border: '1px solid #27332D',
-          boxShadow: '0 32px 64px -16px rgba(4, 10, 7, 0.8), inset 0 1px 0 rgba(200, 159, 83, 0.25)',
-          overflow: 'hidden',
         }}
       >
         <ParlorBrassFrame />
@@ -2099,19 +2091,11 @@ const HeartsTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
         className="felt-arena"
         style={{
           position: 'relative',
-          borderRadius: 22,
           padding: '1.3rem 1.4rem 1.4rem',
-          minHeight: 610,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           gap: '0.8rem',
-          backgroundColor: '#103224',
-          backgroundImage:
-            'radial-gradient(ellipse 72% 64% at 50% 48%, rgba(250, 246, 238, 0.055) 0%, rgba(16, 50, 36, 0.24) 58%, rgba(7, 20, 14, 0.5) 100%)',
-          border: '1px solid #27332D',
-          boxShadow: '0 32px 64px -16px rgba(4, 10, 7, 0.8), inset 0 1px 0 rgba(200, 159, 83, 0.25)',
-          overflow: 'hidden',
         }}
       >
         <ParlorBrassFrame />
@@ -2859,19 +2843,11 @@ const SpadesTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
         className="felt-arena"
         style={{
           position: 'relative',
-          borderRadius: 22,
           padding: '1.3rem 1.4rem 1.4rem',
-          minHeight: 610,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           gap: '0.8rem',
-          backgroundColor: '#103224',
-          backgroundImage:
-            'radial-gradient(ellipse 72% 64% at 50% 48%, rgba(250, 246, 238, 0.055) 0%, rgba(16, 50, 36, 0.24) 58%, rgba(7, 20, 14, 0.5) 100%)',
-          border: '1px solid #27332D',
-          boxShadow: '0 32px 64px -16px rgba(4, 10, 7, 0.8), inset 0 1px 0 rgba(200, 159, 83, 0.25)',
-          overflow: 'hidden',
         }}
       >
         <ParlorBrassFrame />

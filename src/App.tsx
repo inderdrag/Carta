@@ -275,6 +275,7 @@ export const App: React.FC = () => {
         './v3/textures/felt-navy.jpg',
         './v3/textures/felt-obsidian.jpg',
         './v3/textures/rail-walnut.jpg',
+        './v3/textures/rail-leather.jpg',
         './v3/chips/chip-100.png',
         './v3/chips/chip-500.png',
         './v3/chips/chip-1000.png',
@@ -450,48 +451,52 @@ export const App: React.FC = () => {
               )}
             </div>
 
-            <button
-              type="button"
-              className="apple-btn"
-              onClick={() => {
-                foley.tap();
-                setSitGoOpen(true);
-              }}
-              style={{
-                padding: '0.32rem 0.82rem',
-                fontSize: '0.79rem',
-                borderColor: state.sitGo.active ? 'rgba(200, 159, 83, 0.7)' : undefined,
-                color: state.sitGo.active ? '#E5C375' : undefined,
-              }}
-              title="Турнир Кубок Carta (Sit & Go на 8 игроков)"
-            >
-              Кубок{state.sitGo.active ? ' • Live' : ''}
-            </button>
+            {!activeGame && (
+              <>
+                <button
+                  type="button"
+                  className="apple-btn"
+                  onClick={() => {
+                    foley.tap();
+                    setSitGoOpen(true);
+                  }}
+                  style={{
+                    padding: '0.32rem 0.82rem',
+                    fontSize: '0.79rem',
+                    borderColor: state.sitGo.active ? 'rgba(200, 159, 83, 0.7)' : undefined,
+                    color: state.sitGo.active ? '#E5C375' : undefined,
+                  }}
+                  title="Турнир Кубок Carta (Sit & Go на 8 игроков)"
+                >
+                  Кубок{state.sitGo.active ? ' • Live' : ''}
+                </button>
 
-            <button
-              type="button"
-              className="apple-btn"
-              onClick={() => {
-                foley.tap();
-                setVaultOpen(true);
-              }}
-              style={{ padding: '0.32rem 0.82rem', fontSize: '0.79rem' }}
-              title="Клубный Сейф и События дня"
-            >
-              Сейф
-            </button>
+                <button
+                  type="button"
+                  className="apple-btn"
+                  onClick={() => {
+                    foley.tap();
+                    setVaultOpen(true);
+                  }}
+                  style={{ padding: '0.32rem 0.82rem', fontSize: '0.79rem' }}
+                  title="Клубный Сейф и События дня"
+                >
+                  Сейф
+                </button>
 
-            <button
-              type="button"
-              className="apple-btn"
-              onClick={() => {
-                foley.tap();
-                setAtelierOpen(true);
-              }}
-              style={{ padding: '0.32rem 0.86rem', fontSize: '0.79rem' }}
-            >
-              Колода
-            </button>
+                <button
+                  type="button"
+                  className="apple-btn"
+                  onClick={() => {
+                    foley.tap();
+                    setAtelierOpen(true);
+                  }}
+                  style={{ padding: '0.32rem 0.86rem', fontSize: '0.79rem' }}
+                >
+                  Колода
+                </button>
+              </>
+            )}
 
             {activeGame && (
               <button

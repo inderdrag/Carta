@@ -127,14 +127,31 @@ function getStackMarginTop(prevFaceUp: boolean, colLength: number, size: CardSiz
       const visible = Math.round((colLength > 16 ? 8 : 11) * scale);
       return -(h - visible);
     }
-    const visible = Math.round((colLength > 17 ? 19 : colLength > 13 ? 22 : 25) * scale);
+    const visible = Math.round((colLength > 17 ? 20 : colLength > 13 ? 23 : 26) * scale);
     return -(h - visible);
   }
+  if (size === 'sm') {
+    if (!prevFaceUp) {
+      const visible = Math.round((colLength > 16 ? 10 : 13) * scale);
+      return -(h - visible);
+    }
+    const visible = Math.round((colLength > 17 ? 24 : colLength > 13 ? 27 : 31) * scale);
+    return -(h - visible);
+  }
+  if (size === 'md') {
+    if (!prevFaceUp) {
+      const visible = Math.round((colLength > 16 ? 11 : 15) * scale);
+      return -(h - visible);
+    }
+    const visible = Math.round((colLength > 16 ? 28 : colLength > 12 ? 33 : 39) * scale);
+    return -(h - visible);
+  }
+  // size === 'lg'
   if (!prevFaceUp) {
-    const visible = Math.round((colLength > 16 ? 10 : 14) * scale);
+    const visible = Math.round((colLength > 16 ? 12 : 16) * scale);
     return -(h - visible);
   }
-  const visible = Math.round((colLength > 17 ? 24 : colLength > 13 ? 28 : 33) * scale);
+  const visible = Math.round((colLength > 16 ? 33 : colLength > 12 ? 39 : 46) * scale);
   return -(h - visible);
 }
 
@@ -519,21 +536,14 @@ const SalonHudFrame: React.FC<{
         </div>
       )}
 
-      {/* Main Calm Emerald Wool Felt Canvas (#113526) */}
+      {/* Main PBR Wool Baize Play Surface (syncs with all 4 VIP League Halls + 3D Walnut Frame) */}
       <div
+        className="felt-arena arena-docked"
         style={{
-          position: 'relative',
-          padding: '1.35rem 1.1rem 1.6rem',
-          borderRadius: 22,
-          backgroundColor: '#113526',
-          backgroundImage:
-            'radial-gradient(ellipse 80% 70% at 50% 35%, rgba(250, 246, 238, 0.055) 0%, rgba(17, 53, 38, 0.2) 60%, rgba(8, 22, 16, 0.45) 100%)',
-          border: '1px solid #27332D',
-          boxShadow: '0 26px 52px -14px rgba(4, 10, 7, 0.72), inset 0 1px 0 rgba(200, 159, 83, 0.2)',
-          minHeight: 'clamp(440px, calc(100dvh - 216px), 840px)',
+          padding: '1.2rem 1.25rem 1.5rem',
         }}
       >
-        {children}
+        <div style={{ position: 'relative', zIndex: 2 }}>{children}</div>
       </div>
 
       {/* Subtle Bottom Status Whisper */}
@@ -638,7 +648,7 @@ const KlondikeTable: React.FC<{
 }> = ({ stake, onChangeStake, onOpenWallet }) => {
   const { state, canAfford, placeWager, settlePayout } = useEconomy();
   const [containerRef, boardWidth] = useContainerWidth(920);
-  const cardSize: CardSize = boardWidth < 600 ? 'xs' : 'sm';
+  const cardSize: CardSize = boardWidth >= 1200 ? 'lg' : boardWidth >= 820 ? 'md' : boardWidth < 600 ? 'xs' : 'sm';
 
   const [drawCount, setDrawCount] = useState<1 | 3>(1);
   const [board, setBoard] = useState<KlondikeBoard>(() => createKlondikeBoard());
@@ -1162,11 +1172,11 @@ const KlondikeTable: React.FC<{
       <div
         ref={containerRef}
         style={{
-          maxWidth: 760,
+          maxWidth: 1320,
           margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: '1.15rem',
+          gap: '1.25rem',
         }}
       >
         {/* Top Row: Stock + Waste (left) & 4 Suit Foundations (right) */}
@@ -1513,7 +1523,7 @@ const SpiderTable: React.FC<{
 }> = ({ stake, onChangeStake, onOpenWallet }) => {
   const { state, canAfford, placeWager, settlePayout } = useEconomy();
   const [containerRef, boardWidth] = useContainerWidth(940);
-  const cardSize: CardSize = boardWidth < 810 ? 'xs' : 'sm';
+  const cardSize: CardSize = boardWidth >= 1160 ? 'md' : boardWidth < 760 ? 'xs' : 'sm';
 
   const [suitMode, setSuitMode] = useState<SpiderSuitMode>(1);
   const [board, setBoard] = useState<SpiderBoard>(() => createSpiderBoard(1));
@@ -2198,7 +2208,7 @@ const FreeCellTable: React.FC<{
 }> = ({ stake, onChangeStake, onOpenWallet }) => {
   const { state, canAfford, placeWager, settlePayout } = useEconomy();
   const [containerRef, boardWidth] = useContainerWidth(920);
-  const cardSize: CardSize = boardWidth < 660 ? 'xs' : 'sm';
+  const cardSize: CardSize = boardWidth >= 1340 ? 'lg' : boardWidth >= 900 ? 'md' : boardWidth < 660 ? 'xs' : 'sm';
 
   const [board, setBoard] = useState<FreeCellBoard>(() => {
     const initial = createFreeCellBoard();
@@ -2668,7 +2678,7 @@ const FreeCellTable: React.FC<{
       <div
         ref={containerRef}
         style={{
-          maxWidth: 780,
+          maxWidth: 1440,
           margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
@@ -2968,7 +2978,7 @@ const PyramidTable: React.FC<{
 }> = ({ stake, onChangeStake, onOpenWallet }) => {
   const { state, canAfford, placeWager, settlePayout } = useEconomy();
   const [containerRef, boardWidth] = useContainerWidth(920);
-  const cardSize: CardSize = boardWidth < 620 ? 'xs' : 'sm';
+  const cardSize: CardSize = boardWidth >= 980 ? 'md' : boardWidth < 620 ? 'xs' : 'sm';
 
   const [board, setBoard] = useState<PyramidBoard>(() => createPyramidBoard());
   const [history, setHistory] = useState<PyramidBoard[]>([]);

@@ -67,7 +67,7 @@ export const ClayChipStack: React.FC<{
             : { opacity: 0, x: 56, scale: 0.78 };
 
   return (
-    <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+    <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <motion.div
         key={animateKey ?? `chips-${Math.round(amount / 50)}`}
         initial={initialPos}
@@ -155,12 +155,12 @@ export const PokerMarker: React.FC<{
       src={`./v3/markers/marker-${kind}.png`}
       alt={kind.toUpperCase()}
       draggable={false}
+      className="brass-glint"
       style={{
         width: isPlaque ? Math.round(size * 1.65) : size,
         height: size,
         objectFit: 'contain',
         display: 'block',
-        filter: 'drop-shadow(0 4px 8px rgba(2, 8, 5, 0.72))',
         pointerEvents: 'none',
         flexShrink: 0,
       }}
