@@ -1,0 +1,461 @@
+import React, { useId, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Card,
+  CardBackId,
+  IndexLocale,
+  formatRankIndex,
+  getCardFullNameRu,
+  getSuitHex,
+} from '../../core/cards';
+import {
+  createVelocityTracker,
+  projectMomentum,
+} from '../../core/springs';
+import { CardFaceArtwork } from './CardArt';
+
+export type CardSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+const SIZE_DIMS: Record<CardSize, { w: number; h: number; radius: number; ruPatchFont: number }> = {
+  xs: { w: 56, h: 78, radius: 6, ruPatchFont: 10 },
+  sm: { w: 74, h: 104, radius: 8, ruPatchFont: 12.5 },
+  md: { w: 98, h: 137, radius: 9, ruPatchFont: 15.5 },
+  lg: { w: 122, h: 171, radius: 11, ruPatchFont: 19 },
+  xl: { w: 204, h: 286, radius: 14, ruPatchFont: 28 },
+};
+
+const FLIGHT_SPRING = {
+  type: 'spring' as const,
+  stiffness: 350,
+  damping: 29,
+  mass: 0.78,
+};
+
+const FLIP_SPRING = {
+  type: 'spring' as const,
+  stiffness: 310,
+  damping: 27,
+  mass: 0.8,
+};
+
+export interface PlayingCardProps {
+  card: Card;
+  faceUp?: boolean;
+  backId?: CardBackId;
+  locale?: IndexLocale;
+  fourColor?: boolean;
+  size?: CardSize;
+  selected?: boolean;
+  highlighted?: boolean;
+  dimmed?: boolean;
+  playable?: boolean;
+  flickToPlay?: boolean;
+  layoutScope?: string;
+  dealIndex?: number;
+  dealFrom?: 'deck' | 'top' | 'bottom' | 'none';
+  onClick?: () => void;
+  style?: React.CSSProperties;
+  className?: string;
+  badge?: string;
+}
+
+export const PlayingCard: React.FC<PlayingCardProps> = ({
+  card,
+  faceUp = card.faceUp ?? true,
+  backId = 'imperial-crimson',
+  locale = 'intl',
+  fourColor = false,
+  size = 'md',
+  selected = false,
+  highlighted = false,
+  dimmed = false,
+  playable = false,
+  flickToPlay = false,
+  layoutScope,
+  dealIndex = 0,
+  dealFrom = 'deck',
+  onClick,
+  style,
+  className,
+  badge,
+}) => {
+  const uid = useId().replace(/:/g, '');
+  const dims = SIZE_DIMS[size];
+
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number; glareX: number; glareY: number }>({
+    rx: 0,
+    ry: 0,
+    glareX: 50,
+    glareY: 30,
+  });
+  const [isPressed, setIsPressed] = useState(false);
+
+  const grabStartRef = useRef<{ startX: number; startY: number; moved: boolean } | null>(null);
+  const velocityRef = useRef(createVelocityTracker());
+
+  const interactive = Boolean(onClick) || playable;
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!interactive) return;
+    setIsPressed(true);
+    if (flickToPlay && onClick) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      grabStartRef.current = { startX: e.clientX, startY: e.clientY, moved: false };
+      velocityRef.current.reset(e.clientX, e.clientY);
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const relY = (e.clientY - rect.top) / Math.max(rect.height, 1);
+
+    if (grabStartRef.current && flickToPlay && onClick) {
+      const dx = e.clientX - grabStartRef.current.startX;
+      const dy = e.clientY - grabStartRef.current.startY;
+      velocityRef.current.push(e.clientX, e.clientY);
+
+      if (Math.hypot(dx, dy) > 6) {
+        grabStartRef.current.moved = true;
+      }
+      if (grabStartRef.current.moved) {
+        setDragOffset({ x: dx, y: dy });
+        const { vx, vy } = velocityRef.current.getVelocity();
+        setTilt({
+          rx: Math.max(-15, Math.min(15, -vy * 0.013)),
+          ry: Math.max(-18, Math.min(18, vx * 0.013)),
+          glareX: Math.round(relX * 100),
+          glareY: Math.round(relY * 100),
+        });
+        return;
+      }
+    }
+
+    if (interactive) {
+      setTilt({
+        rx: (0.5 - relY) * 10,
+        ry: (relX - 0.5) * 12,
+        glareX: Math.round(relX * 100),
+        glareY: Math.round(relY * 100),
+      });
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    setIsPressed(false);
+    if (grabStartRef.current && flickToPlay && onClick) {
+      const { moved, startY, startX } = grabStartRef.current;
+      const dy = e.clientY - startY;
+      const dx = e.clientX - startX;
+      const { vy, speed } = velocityRef.current.getVelocity();
+      grabStartRef.current = null;
+      setDragOffset(null);
+      setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 30 });
+
+      if (moved) {
+        const projectedY = dy + projectMomentum(vy, 0.994);
+        const projectedDist = Math.hypot(dx, dy) + speed * 0.12;
+        if (projectedY < -56 || dy < -44 || (projectedDist > 88 && dy < -18)) {
+          onClick();
+        }
+        return;
+      }
+    }
+    setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 30 });
+  };
+
+  const handlePointerEnter = () => {
+    if (interactive) setIsHovered(true);
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    if (!grabStartRef.current) {
+      setIsPressed(false);
+      setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 30 });
+    }
+  };
+
+  const handleClick = () => {
+    if (!interactive || !onClick) return;
+    onClick();
+  };
+
+  const yLift = selected ? -16 : isHovered && interactive ? -11 : playable ? -3 : 0;
+  const hoverScale = isPressed ? 0.965 : isHovered && interactive ? 1.035 : 1;
+
+  const initialAnim =
+    dealFrom === 'none'
+      ? false
+      : dealFrom === 'top'
+        ? { opacity: 0, y: -64, scale: 0.86, rotate: -6 }
+        : dealFrom === 'bottom'
+          ? { opacity: 0, y: 64, scale: 0.86, rotate: 5 }
+          : { opacity: 0, x: 42, y: -38, scale: 0.84, rotate: -7 };
+
+  const sharedLayoutId = layoutScope ? `${layoutScope}-${card.id}` : undefined;
+  const isRasterCard = card.rank >= 2 && card.rank <= 14;
+  const faceSrc = isRasterCard ? `./cards/faces/${card.suit}-${card.rank}.jpg` : null;
+  const backSrc = `./cards/backs/${backId}.jpg`;
+
+  // Optional Cyrillic letter patch when Russian locale ('ru') is explicitly chosen on J/Q/K/A
+  const showRuLetterPatch = locale === 'ru' && card.rank >= 11 && card.rank <= 14;
+  const ruLetter = formatRankIndex(card.rank, 'ru');
+  const suitColor = getSuitHex(card.suit, fourColor);
+
+  return (
+    <motion.div
+      layout={Boolean(sharedLayoutId)}
+      layoutId={sharedLayoutId}
+      initial={initialAnim}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+      exit={{ opacity: 0, scale: 0.8, y: -30, transition: { duration: 0.18 } }}
+      transition={{
+        ...FLIGHT_SPRING,
+        delay: dealIndex > 0 ? Math.min(dealIndex * 0.045, 0.36) : 0,
+        layout: FLIGHT_SPRING,
+      }}
+      className={className}
+      style={{
+        position: 'relative',
+        width: dims.w,
+        height: dims.h,
+        flexShrink: 0,
+        isolation: 'isolate',
+        zIndex: dragOffset ? 120 : selected ? 45 : isHovered && interactive ? 35 : undefined,
+        ...style,
+      }}
+    >
+      <div
+        onPointerEnter={handlePointerEnter}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          grabStartRef.current = null;
+          setDragOffset(null);
+          setIsPressed(false);
+          setIsHovered(false);
+        }}
+        onPointerLeave={handlePointerLeave}
+        onClick={handleClick}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={faceUp ? getCardFullNameRu(card) : 'Закрытая карта'}
+        onKeyDown={(e) => {
+          if (interactive && onClick && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onClick();
+          }
+        }}
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+          touchAction: flickToPlay ? 'none' : 'manipulation',
+          cursor: interactive ? (dragOffset ? 'grabbing' : 'pointer') : 'default',
+          perspective: 850,
+          transform: dragOffset
+            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1.06)`
+            : `translate3d(0, ${yLift}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${hoverScale})`,
+          transition: dragOffset ? 'none' : 'transform 190ms cubic-bezier(0.2, 0.9, 0.3, 1)',
+        }}
+      >
+        <motion.div
+          initial={false}
+          animate={{ rotateY: faceUp ? 0 : 180 }}
+          transition={FLIP_SPRING}
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            borderRadius: dims.radius,
+            transformStyle: 'preserve-3d',
+            boxShadow:
+              dragOffset || selected || (isHovered && interactive)
+                ? 'var(--shadow-card-lifted)'
+                : highlighted
+                  ? '0 0 0 2px rgba(200, 159, 83, 0.92), 0 14px 28px -4px rgba(200, 159, 83, 0.28), var(--shadow-card)'
+                  : playable
+                    ? '0 0 0 2px rgba(200, 159, 83, 0.82), 0 12px 24px -4px rgba(200, 159, 83, 0.22), var(--shadow-card)'
+                    : 'var(--shadow-card)',
+          }}
+        >
+          {/* FRONT FACE — Luxury Copperplate Engraved Card */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: dims.radius,
+              backgroundColor: '#FAF6EE',
+              border: '1px solid rgba(200, 159, 83, 0.35)',
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              overflow: 'hidden',
+              isolation: 'isolate',
+            }}
+          >
+            {faceSrc ? (
+              <img
+                src={faceSrc}
+                alt={getCardFullNameRu(card)}
+                draggable={false}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                  pointerEvents: 'none',
+                  filter: fourColor && card.suit === 'diamonds'
+                    ? 'hue-rotate(205deg) saturate(1.15)'
+                    : fourColor && card.suit === 'clubs'
+                      ? 'sepia(0.5) hue-rotate(95deg) saturate(2.1)'
+                      : undefined,
+                }}
+              />
+            ) : (
+              <CardFaceArtwork
+                rank={card.rank}
+                suit={card.suit}
+                fourColor={fourColor}
+                jokerColor={card.jokerColor}
+                uid={uid}
+              />
+            )}
+
+            {/* Seamless Cyrillic letter overlay when user chooses В/Д/К/Т in Atelier */}
+            {showRuLetterPatch && (
+              <>
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '2.8%',
+                    left: '4.2%',
+                    width: '13.5%',
+                    height: '13%',
+                    background: '#F7F2E7',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: suitColor,
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 700,
+                    fontSize: dims.ruPatchFont,
+                    lineHeight: 1,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {ruLetter}
+                </span>
+                <span
+                  style={{
+                    position: 'absolute',
+                    bottom: '2.8%',
+                    right: '4.2%',
+                    width: '13.5%',
+                    height: '13%',
+                    background: '#F7F2E7',
+                    transform: 'rotate(180deg)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: suitColor,
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 700,
+                    fontSize: dims.ruPatchFont,
+                    lineHeight: 1,
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {ruLetter}
+                </span>
+              </>
+            )}
+
+            {/* Opaque surface dimming veil (NEVER makes card semi-transparent!) */}
+            {dimmed && (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'rgba(10, 22, 16, 0.44)',
+                  zIndex: 5,
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+
+            {/* Subtle paper specular sheen */}
+            {interactive && (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  pointerEvents: 'none',
+                  background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,252,242,0.32) 0%, rgba(255,255,255,0) 58%)`,
+                }}
+              />
+            )}
+          </div>
+
+          {/* BACK FACE — Luxury Guilloché Card Back */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: dims.radius,
+              backgroundColor: '#FAF6EE',
+              border: '1px solid rgba(200, 159, 83, 0.35)',
+              transform: 'rotateY(180deg)',
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              overflow: 'hidden',
+              isolation: 'isolate',
+            }}
+          >
+            <img
+              src={backSrc}
+              alt="Рубашка карты"
+              draggable={false}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
+        </motion.div>
+
+        {badge && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 6,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              background: 'rgba(14, 31, 24, 0.94)',
+              color: '#C89F53',
+              border: '1px solid rgba(200, 159, 83, 0.55)',
+              borderRadius: 999,
+              padding: '1px 8px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 10,
+              fontWeight: 600,
+              letterSpacing: '0.03em',
+              whiteSpace: 'nowrap',
+              pointerEvents: 'none',
+            }}
+          >
+            {badge}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+};

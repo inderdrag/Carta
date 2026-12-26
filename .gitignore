@@ -1,0 +1,53 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build outputs & binaries (published in GitHub Releases)
+dist/
+dist-electron/
+build/
+release/
+.release/
+out/
+obj/
+bin/
+publish/
+.gradle/
+.kotlin/
+.dart_tool/
+*.exe
+*.apk
+*.aab
+*.zip
+*.7z
+*.rar
+*.msi
+*.dmg
+*.gguf
+*.onnx
+*.bin
+*.dll
+*.so
+
+# Secrets & local config
+.env
+.env.local
+.env.*.local
+*.jks
+*.keystore
+local.properties
+*.db
+*.sqlite
+*.sqlite3
+.fuse_hidden*
+
+desktop-shell/bin/
+desktop-shell/obj/
+desktop-shell/publish/
+
+# Auto-ignored large files (>40MB)
+Carta.exe
