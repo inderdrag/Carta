@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Card, CardBackId } from '../../core/cards';
-import { CardSize, PlayingCard } from '../cards/PlayingCard';
+import { Card, CardBackId, IndexLocale } from '../../core/cards';
+import { foley } from '../../core/audio';
+import { CardSize, PlayingCard, getScaledCardDims, useCardViewportScale } from '../cards/PlayingCard';
 
 /* ==========================================================================
    1. Physical Paulson Clay Chip Stacks with Flying Spring Physics
@@ -31,6 +32,7 @@ export const ClayChipStack: React.FC<{
   chipSize?: number;
   maxColumns?: number;
   flyFrom?: 'bottom' | 'top' | 'left' | 'right' | 'none';
+  sweepTo?: 'player' | 'opponent' | null;
   animateKey?: string | number;
   label?: string;
 }> = ({
@@ -38,6 +40,7 @@ export const ClayChipStack: React.FC<{
   chipSize = 34,
   maxColumns = 3,
   flyFrom = 'bottom',
+  sweepTo = null,
   animateKey,
   label,
 }) => {
@@ -66,13 +69,20 @@ export const ClayChipStack: React.FC<{
             ? { opacity: 0, x: -56, scale: 0.78 }
             : { opacity: 0, x: 56, scale: 0.78 };
 
+  const sweepTarget =
+    sweepTo === 'player'
+      ? { opacity: 0.12, y: 120, scale: 0.84 }
+      : sweepTo === 'opponent'
+        ? { opacity: 0.12, y: -120, scale: 0.84 }
+        : { opacity: 1, x: 0, y: 0, scale: 1 };
+
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
       <motion.div
         key={animateKey ?? `chips-${Math.round(amount / 50)}`}
         initial={initialPos}
-        animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+        animate={sweepTarget}
+        transition={{ type: 'spring', stiffness: sweepTo ? 220 : 360, damping: sweepTo ? 26 : 26 }}
         style={{
           display: 'inline-flex',
           alignItems: 'flex-end',
@@ -370,5 +380,340 @@ export const OpponentAvatar: React.FC<{
         )}
       </AnimatePresence>
     </div>
+  );
+};
+
+/* ==========================================================================
+   5. Physical Messy Discard Pile ("Бито" / Last Trick) with Click-to-Peek
+   ========================================================================== */
+
+export const PhysicalDiscardPile: React.FC<{
+  totalCount: number;
+  lastCards: Card[];
+  backId: CardBackId;
+  locale?: IndexLocale;
+  fourColor?: boolean;
+  label?: string;
+}> = ({ totalCount, lastCards, backId, locale = 'intl', fourColor = false, label = 'Бито' }) => {
+  const [peeking, setPeeking] = useState(false);
+
+  if (totalCount <= 0) return null;
+
+  const visibleStack = Math.min(5, Math.max(1, Math.ceil(totalCount / 2)));
+  const angles = [-8, 5, -3, 7, -4];
+
+  const handlePeek = () => {
+    if (lastCards.length === 0) return;
+    foley.cardSlide();
+    setPeeking(true);
+    window.setTimeout(() => setPeeking(false), 2600);
+  };
+
+  return (
+    <div style={{ position: 'relative', display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+      <button
+        type="button"
+        onClick={handlePeek}
+        title="Нажмите, чтобы подсмотреть последние карты"
+        style={{
+          position: 'relative',
+          width: 68,
+          height: 92,
+          border: 'none',
+          background: 'transparent',
+          padding: 0,
+          cursor: lastCards.length > 0 ? 'pointer' : 'default',
+        }}
+      >
+        {Array.from({ length: visibleStack }).map((_, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -70, y: 18, rotate: -18 }}
+            animate={{ opacity: 1, x: (i % 2 === 0 ? -1 : 1) * i * 1.4, y: -i * 1.2, rotate: angles[i % angles.length] }}
+            transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <PlayingCard
+              card={{ id: `disc-${i}`, suit: 'spades', rank: 14 }}
+              faceUp={false}
+              backId={backId}
+              size="xs"
+              dealFrom="none"
+            />
+          </motion.div>
+        ))}
+      </button>
+
+      <span
+        className="font-mono tabular"
+        style={{
+          fontSize: '0.7rem',
+          color: 'rgba(250, 246, 238, 0.78)',
+          padding: '1px 8px',
+          borderRadius: 9999,
+          background: 'rgba(12, 24, 19, 0.72)',
+          border: '1px solid rgba(200, 159, 83, 0.25)',
+        }}
+      >
+        {label}: {totalCount}
+      </span>
+
+      {/* Floating 2.6-second Last-Trick / Last-Bito Peek Popover */}
+      <AnimatePresence>
+        {peeking && lastCards.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.96 }}
+            style={{
+              position: 'absolute',
+              right: 'calc(100% + 12px)',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              padding: '0.6rem 0.75rem',
+              borderRadius: 14,
+              background: 'rgba(12, 24, 19, 0.96)',
+              border: '1px solid rgba(200, 159, 83, 0.5)',
+              boxShadow: '0 18px 40px rgba(0, 0, 0, 0.72)',
+              zIndex: 80,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.35rem',
+            }}
+          >
+            <span style={{ fontSize: '0.68rem', color: '#C89F53', fontWeight: 600, whiteSpace: 'nowrap' }}>
+              Последняя взятка
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              {lastCards.slice(-4).map((c, idx) => (
+                <div key={c.id + idx} style={{ marginLeft: idx === 0 ? 0 : -16 }}>
+                  <PlayingCard
+                    card={c}
+                    faceUp
+                    size="xs"
+                    dealFrom="none"
+                    locale={locale}
+                    fourColor={fourColor}
+                  />
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+/* ==========================================================================
+   6. Interactive 3D Card Squeeze / Corner Peel (Hold'em & Baccarat Ritual)
+   Hold & drag the corner to slowly peel back the card; click once to flip!
+   ========================================================================== */
+
+export const SqueezeCard: React.FC<{
+  card: Card;
+  revealed: boolean;
+  onReveal: () => void;
+  backId: CardBackId;
+  size?: CardSize;
+  locale?: IndexLocale;
+  fourColor?: boolean;
+  highlighted?: boolean;
+  dealIndex?: number;
+  dealFrom?: 'deck' | 'top' | 'bottom' | 'none';
+}> = ({
+  card,
+  revealed,
+  onReveal,
+  backId,
+  size = 'md',
+  locale = 'intl',
+  fourColor = false,
+  highlighted = false,
+  dealIndex = 0,
+  dealFrom = 'bottom',
+}) => {
+  const vpScale = useCardViewportScale();
+  const dims = getScaledCardDims(size, vpScale);
+  const [peel, setPeel] = useState(0); // 0..1 corner bend progress
+  const dragRef = useRef<{ startX: number; startY: number; moved: boolean } | null>(null);
+
+  if (revealed) {
+    return (
+      <PlayingCard
+        card={card}
+        faceUp
+        backId={backId}
+        size={size}
+        locale={locale}
+        fourColor={fourColor}
+        highlighted={highlighted}
+        dealFrom="none"
+      />
+    );
+  }
+
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { startX: e.clientX, startY: e.clientY, moved: false };
+    foley.cardSlide();
+  };
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const dx = dragRef.current.startX - e.clientX;
+    const dy = dragRef.current.startY - e.clientY;
+    const dist = Math.max(0, dx * 0.65 + dy * 0.85);
+    if (Math.hypot(dx, dy) > 5) dragRef.current.moved = true;
+    const progress = Math.max(0, Math.min(1, dist / (dims.h * 0.68)));
+    setPeel(progress);
+  };
+
+  const onUp = () => {
+    if (!dragRef.current) return;
+    const { moved } = dragRef.current;
+    dragRef.current = null;
+    if (!moved || peel >= 0.42) {
+      foley.cardSnap();
+      setPeel(0);
+      onReveal();
+    } else {
+      setPeel(0);
+    }
+  };
+
+  const peelPct = Math.round(peel * 100);
+  // Diagonal clip polygon revealing top-left / bottom-right corner face as user peels!
+  const cutX = Math.max(0, 100 - peel * 135);
+  const cutY = Math.max(0, 100 - peel * 135);
+
+  const initialMotion =
+    dealFrom === 'none'
+      ? false
+      : dealFrom === 'top'
+        ? { opacity: 0, y: -46, scale: 0.88 }
+        : dealFrom === 'deck'
+          ? { opacity: 0, x: 96, y: -64, scale: 0.82, rotate: -10 }
+          : { opacity: 0, y: 42, scale: 0.9 };
+
+  return (
+    <motion.div
+      initial={initialMotion}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+      transition={{
+        type: 'spring',
+        stiffness: 340,
+        damping: 28,
+        delay: Math.min(0.6, dealIndex * 0.09),
+      }}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={() => {
+        dragRef.current = null;
+        setPeel(0);
+      }}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          foley.cardSnap();
+          onReveal();
+        }
+      }}
+      title="Потяните за уголок, чтобы подсмотреть карту, или кликните чтобы открыть"
+      style={{
+        position: 'relative',
+        width: dims.w,
+        height: dims.h,
+        cursor: peel > 0 ? 'grabbing' : 'grab',
+        userSelect: 'none',
+        touchAction: 'none',
+      }}
+    >
+      {/* Underlying Real Card Face (gradually revealed under the peeled corner) */}
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        <PlayingCard
+          card={card}
+          faceUp
+          backId={backId}
+          size={size}
+          locale={locale}
+          fourColor={fourColor}
+          dealFrom="none"
+        />
+      </div>
+
+      {/* Peeling Card Back Layer that folds back along the diagonal crease */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: dims.radius,
+          overflow: 'hidden',
+          clipPath: `polygon(0 0, 100% 0, 100% ${cutY}%, ${cutX}% 100%, 0 100%)`,
+          boxShadow: '0 8px 18px rgba(2, 8, 5, 0.55)',
+          transition: dragRef.current ? 'none' : 'clip-path 220ms cubic-bezier(0.2, 0.9, 0.3, 1)',
+          pointerEvents: 'none',
+        }}
+      >
+        <img
+          src={`./cards/backs/${backId}.png`}
+          alt="Закрытая карта — потяните уголок"
+          draggable={false}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+        <div className="card-linen-grain" style={{ position: 'absolute', inset: 0 }} />
+      </div>
+
+      {/* Realistic Curled Corner Flap & Soft Crease Shadow */}
+      {peel > 0.02 && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            right: `${Math.min(72, peel * 68)}%`,
+            bottom: `${Math.min(72, peel * 68)}%`,
+            width: Math.round(dims.w * (0.28 + peel * 0.45)),
+            height: Math.round(dims.h * (0.22 + peel * 0.38)),
+            borderRadius: 6,
+            background: 'linear-gradient(135deg, rgba(250,246,238,0.95) 0%, #DCD2BE 55%, rgba(168,140,86,0.85) 100%)',
+            boxShadow: '-6px -6px 18px rgba(0, 0, 0, 0.58)',
+            transform: `rotate(${-6 - peel * 14}deg)`,
+            pointerEvents: 'none',
+            zIndex: 8,
+          }}
+        />
+      )}
+
+      {/* Subtle corner cue hint before first peel */}
+      {peelPct === 0 && (
+        <span
+          style={{
+            position: 'absolute',
+            bottom: 6,
+            right: 6,
+            padding: '1px 6px',
+            borderRadius: 9999,
+            background: 'rgba(12, 24, 19, 0.86)',
+            border: '1px solid rgba(200, 159, 83, 0.55)',
+            color: '#E5C375',
+            fontSize: '0.62rem',
+            fontWeight: 600,
+            pointerEvents: 'none',
+          }}
+        >
+          Потяни ↗
+        </span>
+      )}
+    </motion.div>
   );
 };

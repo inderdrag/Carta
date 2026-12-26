@@ -80,6 +80,10 @@ export interface PlayingCardProps {
   dimmed?: boolean;
   playable?: boolean;
   flickToPlay?: boolean;
+  /** Free pointer drag-and-drop onto any DOM element marked with data-drop-zone="..." */
+  draggableZone?: boolean;
+  onDragStartCard?: () => void;
+  onDropOnZone?: (zoneId: string) => void;
   layoutScope?: string;
   dealIndex?: number;
   dealFrom?: 'deck' | 'top' | 'bottom' | 'none';
@@ -101,6 +105,9 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   dimmed = false,
   playable = false,
   flickToPlay = false,
+  draggableZone = false,
+  onDragStartCard,
+  onDropOnZone,
   layoutScope,
   dealIndex = 0,
   dealFrom = 'deck',
@@ -124,14 +131,32 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   const [isPressed, setIsPressed] = useState(false);
 
   const grabStartRef = useRef<{ startX: number; startY: number; moved: boolean } | null>(null);
+  const hoveredZoneRef = useRef<HTMLElement | null>(null);
   const velocityRef = useRef(createVelocityTracker());
 
-  const interactive = Boolean(onClick) || playable;
+  const canDrag = Boolean((flickToPlay && onClick) || (draggableZone && onDropOnZone));
+  const interactive = Boolean(onClick) || playable || canDrag;
+
+  const clearHoveredZone = () => {
+    if (hoveredZoneRef.current) {
+      hoveredZoneRef.current.removeAttribute('data-drop-hover');
+      hoveredZoneRef.current = null;
+    }
+  };
+
+  const findDropZoneUnder = (clientX: number, clientY: number): HTMLElement | null => {
+    const stack = document.elementsFromPoint(clientX, clientY);
+    for (const el of stack) {
+      const zone = (el as HTMLElement).closest?.('[data-drop-zone]') as HTMLElement | null;
+      if (zone) return zone;
+    }
+    return null;
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive) return;
     setIsPressed(true);
-    if (flickToPlay && onClick) {
+    if (canDrag) {
       e.currentTarget.setPointerCapture(e.pointerId);
       grabStartRef.current = { startX: e.clientX, startY: e.clientY, moved: false };
       velocityRef.current.reset(e.clientX, e.clientY);
@@ -143,23 +168,34 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const relY = (e.clientY - rect.top) / Math.max(rect.height, 1);
 
-    if (grabStartRef.current && flickToPlay && onClick) {
+    if (grabStartRef.current && canDrag) {
       const dx = e.clientX - grabStartRef.current.startX;
       const dy = e.clientY - grabStartRef.current.startY;
       velocityRef.current.push(e.clientX, e.clientY);
 
-      if (Math.hypot(dx, dy) > 6) {
+      if (!grabStartRef.current.moved && Math.hypot(dx, dy) > 7) {
         grabStartRef.current.moved = true;
+        onDragStartCard?.();
       }
       if (grabStartRef.current.moved) {
         setDragOffset({ x: dx, y: dy });
         const { vx, vy } = velocityRef.current.getVelocity();
         setTilt({
-          rx: Math.max(-15, Math.min(15, -vy * 0.013)),
-          ry: Math.max(-18, Math.min(18, vx * 0.013)),
+          rx: Math.max(-18, Math.min(18, -vy * 0.016)),
+          ry: Math.max(-22, Math.min(22, vx * 0.016)),
           glareX: Math.round(relX * 100),
           glareY: Math.round(relY * 100),
         });
+        if (draggableZone && onDropOnZone) {
+          const hit = findDropZoneUnder(e.clientX, e.clientY);
+          if (hit !== hoveredZoneRef.current) {
+            clearHoveredZone();
+            if (hit) {
+              hit.setAttribute('data-drop-hover', 'true');
+              hoveredZoneRef.current = hit;
+            }
+          }
+        }
         return;
       }
     }
@@ -176,20 +212,31 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsPressed(false);
-    if (grabStartRef.current && flickToPlay && onClick) {
+    if (grabStartRef.current && canDrag) {
       const { moved, startY, startX } = grabStartRef.current;
       const dy = e.clientY - startY;
       const dx = e.clientX - startX;
       const { vy, speed } = velocityRef.current.getVelocity();
       grabStartRef.current = null;
+      const droppedZone = hoveredZoneRef.current;
+      clearHoveredZone();
       setDragOffset(null);
       setTilt({ rx: 0, ry: 0, glareX: 50, glareY: 30 });
 
       if (moved) {
-        const projectedY = dy + projectMomentum(vy, 0.994);
-        const projectedDist = Math.hypot(dx, dy) + speed * 0.12;
-        if (projectedY < -56 || dy < -44 || (projectedDist > 88 && dy < -18)) {
-          onClick();
+        if (draggableZone && onDropOnZone && droppedZone) {
+          const zoneId = droppedZone.getAttribute('data-drop-zone');
+          if (zoneId) {
+            onDropOnZone(zoneId);
+            return;
+          }
+        }
+        if (flickToPlay && onClick) {
+          const projectedY = dy + projectMomentum(vy, 0.994);
+          const projectedDist = Math.hypot(dx, dy) + speed * 0.12;
+          if (projectedY < -56 || dy < -44 || (projectedDist > 88 && dy < -18)) {
+            onClick();
+          }
         }
         return;
       }
@@ -221,10 +268,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     dealFrom === 'none'
       ? false
       : dealFrom === 'top'
-        ? { opacity: 0, y: -64, scale: 0.86, rotate: -6 }
+        ? { opacity: 0, x: 180, y: -110, scale: 0.78, rotate: -14 }
         : dealFrom === 'bottom'
-          ? { opacity: 0, y: 64, scale: 0.86, rotate: 5 }
-          : { opacity: 0, x: 42, y: -38, scale: 0.84, rotate: -7 };
+          ? { opacity: 0, x: 140, y: -90, scale: 0.8, rotate: 11 }
+          : { opacity: 0, x: 210, y: -120, scale: 0.78, rotate: -12 };
 
   const sharedLayoutId = layoutScope ? `${layoutScope}-${card.id}` : undefined;
   // Hybrid Precision Print:
@@ -248,7 +295,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       exit={{ opacity: 0, scale: 0.8, y: -30, transition: { duration: 0.18 } }}
       transition={{
         ...FLIGHT_SPRING,
-        delay: dealIndex > 0 ? Math.min(dealIndex * 0.045, 0.36) : 0,
+        delay: dealIndex > 0 ? Math.min(dealIndex * 0.085, 0.72) : 0,
         layout: FLIGHT_SPRING,
       }}
       className={className}
@@ -258,7 +305,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         height: dims.h,
         flexShrink: 0,
         isolation: 'isolate',
-        zIndex: dragOffset ? 120 : selected ? 45 : isHovered && interactive ? 35 : undefined,
+        zIndex: dragOffset ? 240 : selected ? 45 : isHovered && interactive ? 35 : undefined,
+        pointerEvents: dragOffset ? 'none' : undefined,
         ...style,
       }}
     >
@@ -269,6 +317,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
           grabStartRef.current = null;
+          clearHoveredZone();
           setDragOffset(null);
           setIsPressed(false);
           setIsHovered(false);
@@ -290,11 +339,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           height: '100%',
           userSelect: 'none',
           WebkitUserSelect: 'none',
-          touchAction: flickToPlay ? 'none' : 'manipulation',
-          cursor: interactive ? (dragOffset ? 'grabbing' : 'pointer') : 'default',
+          touchAction: canDrag ? 'none' : 'manipulation',
+          cursor: interactive ? (dragOffset ? 'grabbing' : canDrag ? 'grab' : 'pointer') : 'default',
           perspective: 850,
+          pointerEvents: 'auto',
           transform: dragOffset
-            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1.06)`
+            ? `translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) rotate(${Math.max(-14, Math.min(14, tilt.ry * 0.65))}deg) scale(1.07)`
             : `translate3d(0, ${yLift}px, 0) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${hoverScale})`,
           transition: dragOffset ? 'none' : 'transform 190ms cubic-bezier(0.2, 0.9, 0.3, 1)',
         }}

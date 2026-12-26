@@ -560,7 +560,7 @@ const SalonHudFrame: React.FC<{
         }}
       >
         <span>{statusText}</span>
-        <span>Двойной клик или повторное нажатие по карте выполняет умный автоход</span>
+        <span>Перетаскивайте карты мышкой или кликайте дважды для умного автохода</span>
       </div>
     </div>
   );
@@ -813,6 +813,7 @@ const KlondikeTable: React.FC<{
     (nextDrawCount: 1 | 3 = drawCount) => {
       settleUnfinishedIfAny();
       foley.shuffle();
+      foley.dealCadence(7, 80);
 
       let nextWager: ActiveWager | null = null;
       if (stake > 0 && canAfford(stake)) {
@@ -1243,6 +1244,15 @@ const KlondikeTable: React.FC<{
                         size={cardSize}
                         selected={isSel}
                         playable={isTop}
+                        draggableZone={isTop && !settled && !isWon && !autoCompleting}
+                        onDragStartCard={() => setSelected({ zone: 'waste' })}
+                        onDropOnZone={(zoneId) => {
+                          if (zoneId.startsWith('kl-col-')) {
+                            executeMoveToTableau({ zone: 'waste' }, Number(zoneId.replace('kl-col-', '')));
+                          } else if (zoneId.startsWith('kl-found-')) {
+                            executeMoveToFoundation({ zone: 'waste' }, zoneId.replace('kl-found-', '') as Suit);
+                          }
+                        }}
                         onClick={isTop ? handleWasteTopClick : undefined}
                       />
                     </div>
@@ -1264,29 +1274,31 @@ const KlondikeTable: React.FC<{
                 canPlaceOnKlondikeFoundation(selectedHead, pile, suit);
               const isSel = selected?.zone === 'foundation' && selected.suit === suit;
 
-              return top ? (
-                <PlayingCard
-                  key={suit}
-                  card={top}
-                  faceUp
-                  backId={state.equippedBack}
-                  locale={state.indexLocale}
-                  fourColor={state.fourColorDeck}
-                  size={cardSize}
-                  selected={isSel}
-                  highlighted={canDrop}
-                  onClick={() => handleFoundationClick(suit)}
-                />
-              ) : (
-                <BaizeSlot
-                  key={suit}
-                  size={cardSize}
-                  suit={suit}
-                  fourColor={state.fourColorDeck}
-                  label="Туз"
-                  activeTarget={canDrop}
-                  onClick={() => handleFoundationClick(suit)}
-                />
+              return (
+                <div key={suit} data-drop-zone={`kl-found-${suit}`} style={{ borderRadius: dims.radius }}>
+                  {top ? (
+                    <PlayingCard
+                      card={top}
+                      faceUp
+                      backId={state.equippedBack}
+                      locale={state.indexLocale}
+                      fourColor={state.fourColorDeck}
+                      size={cardSize}
+                      selected={isSel}
+                      highlighted={canDrop}
+                      onClick={() => handleFoundationClick(suit)}
+                    />
+                  ) : (
+                    <BaizeSlot
+                      size={cardSize}
+                      suit={suit}
+                      fourColor={state.fourColorDeck}
+                      label="Туз"
+                      activeTarget={canDrop}
+                      onClick={() => handleFoundationClick(suit)}
+                    />
+                  )}
+                </div>
               );
             })}
           </div>
@@ -1310,11 +1322,14 @@ const KlondikeTable: React.FC<{
             return (
               <div
                 key={colIdx}
+                data-drop-zone={`kl-col-${colIdx}`}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   minHeight: dims.h + 18,
+                  borderRadius: dims.radius + 4,
+                  padding: '2px 0',
                 }}
               >
                 {col.length === 0 ? (
@@ -1353,6 +1368,17 @@ const KlondikeTable: React.FC<{
                           size={cardSize}
                           selected={isSelectedRun}
                           highlighted={isTopCard && canDropCol}
+                          draggableZone={Boolean(card.faceUp) && !settled && !isWon && !autoCompleting}
+                          onDragStartCard={() => setSelected({ zone: 'tableau', col: colIdx, index: cardIdx })}
+                          onDropOnZone={(zoneId) => {
+                            const src: KlondikeSelection = { zone: 'tableau', col: colIdx, index: cardIdx };
+                            if (zoneId.startsWith('kl-col-')) {
+                              const tCol = Number(zoneId.replace('kl-col-', ''));
+                              if (tCol !== colIdx) executeMoveToTableau(src, tCol);
+                            } else if (zoneId.startsWith('kl-found-')) {
+                              executeMoveToFoundation(src, zoneId.replace('kl-found-', '') as Suit);
+                            }
+                          }}
                           onClick={() => handleTableauCardClick(colIdx, cardIdx)}
                         />
                       </div>
@@ -1588,6 +1614,7 @@ const SpiderTable: React.FC<{
     (nextMode: SpiderSuitMode = suitMode) => {
       settleUnfinishedIfAny();
       foley.shuffle();
+      foley.dealCadence(7, 80);
 
       let nextWager: ActiveWager | null = null;
       if (stake > 0 && canAfford(stake)) {
@@ -1809,6 +1836,7 @@ const SpiderTable: React.FC<{
       setStatusText(`Сдан новый ряд и сразу собрана полная свита! Свит: ${next.conqueredSuits.length} из 8.`);
     } else {
       foley.shuffle();
+      foley.dealCadence(8, 70);
       setStatusText(`Сдано по 1 карте на каждую колонку. Осталось сдач: ${Math.floor(next.stock.length / 10)}.`);
     }
 
@@ -2028,11 +2056,14 @@ const SpiderTable: React.FC<{
             return (
               <div
                 key={colIdx}
+                data-drop-zone={`sp-col-${colIdx}`}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   minHeight: dims.h + 12,
+                  borderRadius: dims.radius + 4,
+                  padding: '2px 0',
                 }}
               >
                 {col.length === 0 ? (
@@ -2072,6 +2103,14 @@ const SpiderTable: React.FC<{
                           selected={isSelectedRun}
                           highlighted={isTopCard && canDrop}
                           dimmed={Boolean(card.faceUp) && !movable && selected === null}
+                          draggableZone={movable && !settled && !isWon}
+                          onDragStartCard={() => setSelected({ col: colIdx, index: cardIdx })}
+                          onDropOnZone={(zoneId) => {
+                            if (zoneId.startsWith('sp-col-')) {
+                              const tCol = Number(zoneId.replace('sp-col-', ''));
+                              if (tCol !== colIdx) executeSpiderMove({ col: colIdx, index: cardIdx }, tCol);
+                            }
+                          }}
                           onClick={() => handleColumnCardClick(colIdx, cardIdx)}
                         />
                       </div>
@@ -2701,38 +2740,51 @@ const FreeCellTable: React.FC<{
               const isSel = selected?.zone === 'freecell' && selected.slot === slot;
               const canDrop = card === null && selectedCards.length === 1;
 
-              return card ? (
-                <PlayingCard
-                  key={`fc-${slot}`}
-                  card={card}
-                  faceUp
-                  backId={state.equippedBack}
-                  locale={state.indexLocale}
-                  fourColor={state.fourColorDeck}
-                  size={cardSize}
-                  selected={isSel}
-                  onClick={() => {
-                    if (settled || isWon || autoCompleting) return;
-                    if (isSel) {
-                      if (!trySmartMoveForSelection(selected)) setSelected(null);
-                      return;
-                    }
-                    foley.tap();
-                    setSelected({ zone: 'freecell', slot });
-                  }}
-                />
-              ) : (
-                <BaizeSlot
-                  key={`fc-${slot}`}
-                  size={cardSize}
-                  label="Ячейка"
-                  activeTarget={canDrop}
-                  onClick={() => {
-                    if (selected && !settled && !isWon && !autoCompleting) {
-                      executeMoveToFreeCell(selected, slot);
-                    }
-                  }}
-                />
+              return (
+                <div key={`fc-${slot}`} data-drop-zone={`fc-cell-${slot}`} style={{ borderRadius: dims.radius }}>
+                  {card ? (
+                    <PlayingCard
+                      card={card}
+                      faceUp
+                      backId={state.equippedBack}
+                      locale={state.indexLocale}
+                      fourColor={state.fourColorDeck}
+                      size={cardSize}
+                      selected={isSel}
+                      draggableZone={!settled && !isWon && !autoCompleting}
+                      onDragStartCard={() => setSelected({ zone: 'freecell', slot })}
+                      onDropOnZone={(zoneId) => {
+                        const src: FreeCellSelection = { zone: 'freecell', slot };
+                        if (zoneId.startsWith('fc-col-')) executeMoveToCascade(src, Number(zoneId.replace('fc-col-', '')));
+                        else if (zoneId.startsWith('fc-found-')) executeMoveToFoundation(src, zoneId.replace('fc-found-', '') as Suit);
+                        else if (zoneId.startsWith('fc-cell-')) {
+                          const targetSlot = Number(zoneId.replace('fc-cell-', ''));
+                          if (targetSlot !== slot) executeMoveToFreeCell(src, targetSlot);
+                        }
+                      }}
+                      onClick={() => {
+                        if (settled || isWon || autoCompleting) return;
+                        if (isSel) {
+                          if (!trySmartMoveForSelection(selected)) setSelected(null);
+                          return;
+                        }
+                        foley.tap();
+                        setSelected({ zone: 'freecell', slot });
+                      }}
+                    />
+                  ) : (
+                    <BaizeSlot
+                      size={cardSize}
+                      label="Ячейка"
+                      activeTarget={canDrop}
+                      onClick={() => {
+                        if (selected && !settled && !isWon && !autoCompleting) {
+                          executeMoveToFreeCell(selected, slot);
+                        }
+                      }}
+                    />
+                  )}
+                </div>
               );
             })}
           </div>
@@ -2749,38 +2801,40 @@ const FreeCellTable: React.FC<{
                 solVal(selectedHead.rank) === pile.length + 1;
               const isSel = selected?.zone === 'foundation' && selected.suit === suit;
 
-              return top ? (
-                <PlayingCard
-                  key={suit}
-                  card={top}
-                  faceUp
-                  backId={state.equippedBack}
-                  locale={state.indexLocale}
-                  fourColor={state.fourColorDeck}
-                  size={cardSize}
-                  selected={isSel}
-                  highlighted={canDrop}
-                  onClick={() => {
-                    if (settled || isWon || autoCompleting) return;
-                    if (selected && executeMoveToFoundation(selected, suit)) return;
-                    foley.tap();
-                    setSelected({ zone: 'foundation', suit });
-                  }}
-                />
-              ) : (
-                <BaizeSlot
-                  key={suit}
-                  size={cardSize}
-                  suit={suit}
-                  fourColor={state.fourColorDeck}
-                  label="Туз"
-                  activeTarget={canDrop}
-                  onClick={() => {
-                    if (selected && !settled && !isWon && !autoCompleting) {
-                      executeMoveToFoundation(selected, suit);
-                    }
-                  }}
-                />
+              return (
+                <div key={suit} data-drop-zone={`fc-found-${suit}`} style={{ borderRadius: dims.radius }}>
+                  {top ? (
+                    <PlayingCard
+                      card={top}
+                      faceUp
+                      backId={state.equippedBack}
+                      locale={state.indexLocale}
+                      fourColor={state.fourColorDeck}
+                      size={cardSize}
+                      selected={isSel}
+                      highlighted={canDrop}
+                      onClick={() => {
+                        if (settled || isWon || autoCompleting) return;
+                        if (selected && executeMoveToFoundation(selected, suit)) return;
+                        foley.tap();
+                        setSelected({ zone: 'foundation', suit });
+                      }}
+                    />
+                  ) : (
+                    <BaizeSlot
+                      size={cardSize}
+                      suit={suit}
+                      fourColor={state.fourColorDeck}
+                      label="Туз"
+                      activeTarget={canDrop}
+                      onClick={() => {
+                        if (selected && !settled && !isWon && !autoCompleting) {
+                          executeMoveToFoundation(selected, suit);
+                        }
+                      }}
+                    />
+                  )}
+                </div>
               );
             })}
           </div>
@@ -2806,11 +2860,14 @@ const FreeCellTable: React.FC<{
             return (
               <div
                 key={colIdx}
+                data-drop-zone={`fc-col-${colIdx}`}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   minHeight: dims.h + 14,
+                  borderRadius: dims.radius + 4,
+                  padding: '2px 0',
                 }}
               >
                 {col.length === 0 ? (
@@ -2850,6 +2907,19 @@ const FreeCellTable: React.FC<{
                           size={cardSize}
                           selected={isSelectedRun}
                           highlighted={isTopCard && canDrop}
+                          draggableZone={validSubRun && !settled && !isWon && !autoCompleting}
+                          onDragStartCard={() => setSelected({ zone: 'cascade', col: colIdx, index: cardIdx })}
+                          onDropOnZone={(zoneId) => {
+                            const src: FreeCellSelection = { zone: 'cascade', col: colIdx, index: cardIdx };
+                            if (zoneId.startsWith('fc-col-')) {
+                              const tCol = Number(zoneId.replace('fc-col-', ''));
+                              if (tCol !== colIdx) executeMoveToCascade(src, tCol);
+                            } else if (zoneId.startsWith('fc-cell-')) {
+                              executeMoveToFreeCell(src, Number(zoneId.replace('fc-cell-', '')));
+                            } else if (zoneId.startsWith('fc-found-')) {
+                              executeMoveToFoundation(src, zoneId.replace('fc-found-', '') as Suit);
+                            }
+                          }}
                           onClick={() => {
                             if (settled || isWon || autoCompleting) return;
                             if (selected) {

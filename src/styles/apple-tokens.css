@@ -526,6 +526,14 @@ body {
   background: radial-gradient(ellipse 52% 48% at 50% 48%, transparent 24%, rgba(2, 7, 5, 0.56) 100%);
   transition: opacity 420ms ease;
 }
+
+/* Magnetic Drop Zone Glow while dragging a physical card */
+[data-drop-hover='true'] {
+  box-shadow: 0 0 0 2px rgba(229, 195, 117, 0.92), 0 0 26px rgba(200, 159, 83, 0.36) !important;
+  border-color: rgba(229, 195, 117, 0.95) !important;
+  transform: scale(1.025);
+  transition: box-shadow 130ms ease, transform 130ms ease, border-color 130ms ease;
+}
 .burgundy-arena::before {
   content: '';
   position: absolute;

@@ -13,7 +13,7 @@ import { foley } from '../core/audio';
 import { formatMoney, useEconomy } from '../core/economy';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard, getScaledCardDims, useCardViewportScale } from '../components/cards/PlayingCard';
-import { ClayChipStack, OpponentAvatar, PokerMarker } from '../components/table/TableRealism';
+import { ClayChipStack, OpponentAvatar, PokerMarker, SqueezeCard } from '../components/table/TableRealism';
 import { IconCheck, IconRefresh, SuitPip } from '../components/icons/Icons';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 
@@ -102,6 +102,7 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
   const [sideBet213, setSideBet213] = useState(false);
   const [sideBetNote, setSideBetNote] = useState<string | null>(null);
   const [insuranceWager, setInsuranceWager] = useState(0);
+  const [chipSweep, setChipSweep] = useState<'player' | 'opponent' | null>(null);
 
   const gameTitle = variant === 'ochko' ? 'Русское Очко 21' : 'Блэкджек 21';
 
@@ -120,6 +121,8 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
     }
     foley.chipStackClink(3);
     foley.shuffle();
+    foley.dealCadence(4, 95);
+    setChipSweep(null);
     const curShoe = shoe.length < 18 ? (variant === 'ochko' ? shuffleCards(createDeck('36')) : createShoe(4, '52')) : [...shoe];
     const p1 = curShoe.shift()!;
     const d1 = curShoe.shift()!;
@@ -170,6 +173,8 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
         const winPay = Math.round(stake * 2.5);
         setBoxes([{ cards: pCards, wager: stake, done: true, result: pScore.goldenAces ? 'Золотое Очко 3:2' : 'Блэкджек 3:2' }]);
         setPhase('resolved');
+        setChipSweep('player');
+        foley.chipStackClink(4);
         setBanner(`Блэкджек 3:2 • Выплата ${formatMoney(winPay, state.accountMode)}`);
         settlePayout(winPay, stake, gameTitle, 'Блэкджек 3:2');
       }
@@ -228,6 +233,8 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
     }
 
     settlePayout(totalPayout, totalWager, gameTitle, totalPayout > totalWager ? 'Победа' : totalPayout === totalWager ? 'Возврат' : 'Проигрыш');
+    setChipSweep(totalPayout > totalWager ? 'player' : totalPayout < totalWager ? 'opponent' : null);
+    foley.chipStackClink(totalPayout > totalWager ? 4 : 2);
     setBanner(
       (totalPayout > totalWager
         ? `Выигрыш ${formatMoney(totalPayout, state.accountMode)}`
@@ -543,6 +550,7 @@ const BlackjackArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }
                     amount={box.wager}
                     chipSize={36}
                     flyFrom="bottom"
+                    sweepTo={chipSweep}
                     label={formatMoney(box.wager, state.accountMode)}
                   />
                 </div>
@@ -673,6 +681,9 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
   const [raiseSliderVal, setRaiseSliderVal] = useState<number>(200);
   const [winningFive, setWinningFive] = useState<string[]>([]);
   const [banner, setBanner] = useState<string>('');
+  const [squeezeMode, setSqueezeMode] = useState(true);
+  const [revealedPocket, setRevealedPocket] = useState<[boolean, boolean]>([true, true]);
+  const [chipSweep, setChipSweep] = useState<'player' | 'opponent' | null>(null);
 
   const triggerReactions = (next: Record<string, string | null>) => {
     setAiReactions(next);
@@ -686,6 +697,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
     }
     foley.chipStackClink(4);
     foley.shuffle();
+    foley.dealCadence(6, 85);
     const d = shuffleCards(createDeck('52'));
     const nextD = (dealerIdx + 1) % 3;
     setDealerIdx(nextD);
@@ -705,6 +717,8 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
     setRaiseSliderVal(ante * 3);
     setWinningFive([]);
     setIsAllInActive(false);
+    setChipSweep(null);
+    setRevealedPocket(squeezeMode ? [false, false] : [true, true]);
     setStreet('preflop');
     setBanner('');
     triggerReactions({ 'ai-1': 'Посмотрим флоп' });
@@ -712,13 +726,18 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
 
   const resolveShowdown = (curSeats: HoldemSeat[], board: Card[], curPot: number, curHumanWager: number) => {
     const active = curSeats.filter((s) => !s.folded);
+    setRevealedPocket([true, true]);
     if (active.length === 1) {
       const sole = active[0];
       setStreet('showdown');
       if (sole.isHuman) {
+        setChipSweep('player');
+        foley.chipStackClink(5);
         setBanner(`Соперники сбросили • Вы забрали банк ${formatMoney(curPot, state.accountMode)}`);
         settlePayout(curPot, curHumanWager, 'Техасский Холдем', 'Победа без вскрытия');
       } else {
+        setChipSweep('opponent');
+        foley.chipStackClink(3);
         setBanner(`Банк забирает ${sole.name}`);
         settlePayout(0, curHumanWager, 'Техасский Холдем', 'Пас');
       }
@@ -736,9 +755,13 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
 
     if (winners.some((w) => w.seat.isHuman)) {
       const share = Math.round(curPot / winners.length);
+      setChipSweep('player');
+      foley.chipStackClink(5);
       setBanner(`Победа: ${scored[0].eval.titleRu} • +${formatMoney(share, state.accountMode)}`);
       settlePayout(share, curHumanWager, 'Техасский Холдем', scored[0].eval.titleRu);
     } else {
+      setChipSweep('opponent');
+      foley.chipStackClink(3);
       setBanner(`${winners[0].seat.name}: ${winners[0].eval.titleRu}`);
       settlePayout(0, curHumanWager, 'Техасский Холдем', 'Шоудаун');
     }
@@ -861,6 +884,29 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
         potLabel={`Блайнды ${Math.max(10, Math.round(ante / 2))}/${ante} • Банк`}
         potAmount={street === 'idle' ? ante * 4 : pot}
         onOpenWallet={onOpenWallet}
+        leftSlot={
+          <button
+            type="button"
+            className="apple-btn"
+            onClick={() => {
+              foley.tap();
+              setSqueezeMode((v) => {
+                if (v) setRevealedPocket([true, true]);
+                return !v;
+              });
+            }}
+            style={{
+              padding: '0.24rem 0.72rem',
+              fontSize: '0.74rem',
+              borderColor: squeezeMode ? '#C89F53' : undefined,
+              color: squeezeMode ? '#E5C375' : '#A1AEA6',
+              background: squeezeMode ? 'rgba(200, 159, 83, 0.16)' : undefined,
+            }}
+            title="Включить или выключить 3D-подсматривание карманных карт за уголок"
+          >
+            3D-подсмотр {squeezeMode ? '✓' : ''}
+          </button>
+        }
       />
 
       {/* Dramatic Cinema Spotlight Vignette during All-In or Showdown */}
@@ -1023,6 +1069,7 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                 amount={street === 'idle' ? ante * 4 : pot}
                 chipSize={32}
                 flyFrom="bottom"
+                sweepTo={chipSweep}
                 animateKey={potAnimTick}
                 label={`Банк: ${formatMoney(street === 'idle' ? ante * 4 : pot, state.accountMode)}`}
               />
@@ -1053,27 +1100,34 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
           {humanSeat ? (
             <>
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                {humanSeat.cards.map((c, idx) => (
-                  <div
-                    key={c.id}
-                    style={{
-                      marginLeft: idx === 0 ? 0 : -14,
-                      transform: `rotate(${idx === 0 ? -5 : 5}deg)`,
-                      zIndex: idx + 1,
-                    }}
-                  >
-                    <PlayingCard
-                      card={c}
-                      faceUp
-                      size="md"
-                      dealIndex={idx}
-                      dealFrom="bottom"
-                      highlighted={winningFive.includes(c.id)}
-                      locale={state.indexLocale}
-                      fourColor={state.fourColorDeck}
-                    />
-                  </div>
-                ))}
+                {humanSeat.cards.map((c, idx) => {
+                  const isRevealed = !squeezeMode || revealedPocket[idx] || street === 'showdown';
+                  return (
+                    <div
+                      key={c.id}
+                      style={{
+                        marginLeft: idx === 0 ? 0 : -14,
+                        transform: `rotate(${idx === 0 ? -5 : 5}deg)`,
+                        zIndex: idx + 1,
+                      }}
+                    >
+                      <SqueezeCard
+                        card={c}
+                        revealed={isRevealed}
+                        onReveal={() =>
+                          setRevealedPocket((prev) => (idx === 0 ? [true, prev[1]] : [prev[0], true]))
+                        }
+                        backId={state.equippedBack}
+                        size="md"
+                        dealIndex={idx}
+                        dealFrom="bottom"
+                        highlighted={winningFive.includes(c.id)}
+                        locale={state.indexLocale}
+                        fourColor={state.fourColorDeck}
+                      />
+                    </div>
+                  );
+                })}
               </div>
               {liveHumanEval && (
                 <div
@@ -1087,7 +1141,9 @@ const TexasHoldemArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet
                     fontWeight: 600,
                   }}
                 >
-                  {liveHumanEval}
+                  {!squeezeMode || (revealedPocket[0] && revealedPocket[1]) || street === 'showdown'
+                    ? liveHumanEval
+                    : 'Потяните уголок карт или кликните, чтобы открыть'}
                 </div>
               )}
             </>
@@ -1364,10 +1420,67 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
   ]);
   const [history, setHistory] = useState<('И' | 'Б' | 'Н')[]>(['И', 'Б', 'Б', 'Н', 'И', 'И', 'Б', 'И', 'Н', 'И']);
   const [banner, setBanner] = useState<string>('');
+  const [squeezeMode, setSqueezeMode] = useState(true);
+  const [peeledIds, setPeeledIds] = useState<Set<string>>(() => new Set(['init-bc-p1', 'init-bc-p2']));
+  const [chipSweep, setChipSweep] = useState<'player' | 'opponent' | null>(null);
+  const [coupSeq, setCoupSeq] = useState(0);
+  const [pendingCoup, setPendingCoup] = useState<{
+    payout: number;
+    stakeAmt: number;
+    pTot: number;
+    bTot: number;
+    resCode: 'И' | 'Б' | 'Н';
+  } | null>(null);
+
+  const finalizeBaccaratCoup = (info: {
+    payout: number;
+    stakeAmt: number;
+    pTot: number;
+    bTot: number;
+    resCode: 'И' | 'Б' | 'Н';
+  }) => {
+    setPendingCoup(null);
+    setHistory((h) => [...h.slice(-9), info.resCode]);
+    settlePayout(info.payout, info.stakeAmt, 'Баккара Пунто Банко', `Игрок ${info.pTot} : ${info.bTot} Банкир`);
+    setChipSweep(info.payout > info.stakeAmt ? 'player' : info.payout === 0 ? 'opponent' : null);
+    foley.chipStackClink(info.payout > info.stakeAmt ? 4 : 2);
+    setBanner(
+      info.payout > info.stakeAmt
+        ? `Выигрыш ${formatMoney(info.payout, state.accountMode)}`
+        : info.payout === info.stakeAmt
+          ? 'Ничья — возврат ставки'
+          : `Банкир ${info.bTot} : ${info.pTot} Игрок`
+    );
+  };
+
+  const handleRevealBaccaratCard = (cardId: string) => {
+    setPeeledIds((prev) => {
+      const next = new Set(prev);
+      next.add(cardId);
+      if (pendingCoup && pCards.every((c) => next.has(c.id))) {
+        window.setTimeout(() => finalizeBaccaratCoup(pendingCoup), 120);
+      }
+      return next;
+    });
+  };
+
+  const revealAllBaccarat = () => {
+    foley.cardSnap();
+    setPeeledIds(new Set(pCards.map((c) => c.id)));
+    if (pendingCoup) finalizeBaccaratCoup(pendingCoup);
+  };
 
   const dealCoup = () => {
+    if (pendingCoup) {
+      revealAllBaccarat();
+      return;
+    }
     if (!placeWager(stake, 'Баккара')) return;
+    foley.chipStackClink(3);
     foley.shuffle();
+    foley.dealCadence(4, 90);
+    setChipSweep(null);
+    setCoupSeq((s) => s + 1);
     const shoe = createShoe(2, '52');
     const p: Card[] = [shoe.shift()!, shoe.shift()!];
     const b: Card[] = [shoe.shift()!, shoe.shift()!];
@@ -1401,8 +1514,6 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
     setBCards(b);
 
     const resCode: 'И' | 'Б' | 'Н' = pTot > bTot ? 'И' : bTot > pTot ? 'Б' : 'Н';
-    setHistory((h) => [...h.slice(-9), resCode]);
-
     let payout = 0;
     const anyPair = p[0].rank === p[1].rank || b[0].rank === b[1].rank;
 
@@ -1412,22 +1523,51 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
     else if ((betTarget === 'player' || betTarget === 'banker') && pTot === bTot) payout = stake;
     else if (betTarget === 'pair' && anyPair) payout = stake * 12;
 
-    settlePayout(payout, stake, 'Баккара Пунто Банко', `Игрок ${pTot} : ${bTot} Банкир`);
-    setBanner(
-      payout > stake
-        ? `Выигрыш ${formatMoney(payout, state.accountMode)}`
-        : payout === stake
-          ? 'Ничья — возврат ставки'
-          : ''
-    );
+    const info = { payout, stakeAmt: stake, pTot, bTot, resCode };
+    if (squeezeMode) {
+      setPeeledIds(new Set());
+      setPendingCoup(info);
+      setBanner('Потяните уголки карт PUNTO (или нажмите «Открыть куш»)');
+    } else {
+      setPeeledIds(new Set(p.map((c) => c.id)));
+      finalizeBaccaratCoup(info);
+    }
   };
 
+  const allPuntoRevealed = !squeezeMode || !pendingCoup || pCards.every((c) => peeledIds.has(c.id));
   const pTot = baccaratSum(pCards);
   const bTot = baccaratSum(bCards);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-      <TableStakeBar stake={stake} onChangeStake={setStake} onOpenWallet={onOpenWallet} />
+      <TableStakeBar
+        stake={stake}
+        onChangeStake={setStake}
+        locked={Boolean(pendingCoup)}
+        onOpenWallet={onOpenWallet}
+        leftSlot={
+          <button
+            type="button"
+            className="apple-btn"
+            onClick={() => {
+              foley.tap();
+              setSqueezeMode((v) => {
+                if (v && pendingCoup) revealAllBaccarat();
+                return !v;
+              });
+            }}
+            style={{
+              padding: '0.24rem 0.72rem',
+              fontSize: '0.74rem',
+              borderColor: squeezeMode ? '#C89F53' : undefined,
+              color: squeezeMode ? '#E5C375' : '#A1AEA6',
+              background: squeezeMode ? 'rgba(200, 159, 83, 0.16)' : undefined,
+            }}
+          >
+            3D-подсмотр {squeezeMode ? '✓' : ''}
+          </button>
+        }
+      />
 
       {/* Deep Velvet Burgundy-and-Obsidian Baize Table (Exact Stitch carta_3) */}
       <div
@@ -1502,17 +1642,20 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
                 letterSpacing: '0.06em',
               }}
             >
-              PUNTO • ИГРОК ({pTot})
+              PUNTO • ИГРОК ({allPuntoRevealed ? pTot : '?'})
             </div>
             <div style={{ display: 'flex', gap: '0.7rem', justifyContent: 'center' }}>
               {pCards.map((c, idx) => (
                 <div key={c.id + idx} style={{ transform: `rotate(${idx === 0 ? -2 : 2}deg)` }}>
-                  <PlayingCard
+                  <SqueezeCard
                     card={c}
-                    faceUp
+                    revealed={!squeezeMode || !pendingCoup || peeledIds.has(c.id)}
+                    onReveal={() => handleRevealBaccaratCard(c.id)}
+                    backId={state.equippedBack}
                     size="lg"
                     dealIndex={idx}
-                    highlighted={pTot > bTot}
+                    dealFrom="deck"
+                    highlighted={allPuntoRevealed && pTot > bTot}
                     locale={state.indexLocale}
                     fourColor={state.fourColorDeck}
                   />
@@ -1521,8 +1664,17 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
             </div>
           </div>
 
-          {/* Thin Vertical Gold Dividing Line */}
-          <div style={{ width: 1, height: 196, background: 'rgba(200, 159, 83, 0.3)' }} />
+          {/* Thin Vertical Gold Dividing Line + Physical Sweeping Clay Chip Stack */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.7rem' }}>
+            <div style={{ width: 1, height: 112, background: 'rgba(200, 159, 83, 0.3)' }} />
+            <ClayChipStack
+              amount={stake}
+              chipSize={30}
+              flyFrom="bottom"
+              sweepTo={chipSweep}
+              animateKey={coupSeq}
+            />
+          </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.1rem' }}>
             <div
@@ -1531,23 +1683,25 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
                 padding: '0.28rem 1.1rem',
                 borderRadius: 9999,
                 background: 'rgba(22, 23, 26, 0.55)',
-                border: bTot > pTot ? '1px solid rgba(200, 159, 83, 0.55)' : '1px solid rgba(200, 159, 83, 0.22)',
-                color: bTot > pTot ? '#C89F53' : '#FAF6EE',
+                border: allPuntoRevealed && bTot > pTot ? '1px solid rgba(200, 159, 83, 0.55)' : '1px solid rgba(200, 159, 83, 0.22)',
+                color: allPuntoRevealed && bTot > pTot ? '#C89F53' : '#FAF6EE',
                 fontSize: '0.84rem',
                 letterSpacing: '0.06em',
               }}
             >
-              BANCO • БАНКИР ({bTot})
+              BANCO • БАНКИР ({allPuntoRevealed ? bTot : '?'})
             </div>
             <div style={{ display: 'flex', gap: '0.7rem', justifyContent: 'center' }}>
               {bCards.map((c, idx) => (
                 <div key={c.id + idx} style={{ transform: `rotate(${idx === 0 ? -2 : 2}deg)` }}>
                   <PlayingCard
                     card={c}
-                    faceUp
+                    faceUp={allPuntoRevealed}
+                    backId={state.equippedBack}
                     size="lg"
-                    dealIndex={idx}
-                    highlighted={bTot > pTot}
+                    dealIndex={idx + 2}
+                    dealFrom="deck"
+                    highlighted={allPuntoRevealed && bTot > pTot}
                     locale={state.indexLocale}
                     fourColor={state.fourColorDeck}
                   />
@@ -1624,7 +1778,7 @@ const BaccaratArena: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
             style={{ padding: '0.62rem 2.4rem', fontSize: '0.88rem' }}
             onClick={dealCoup}
           >
-            Раздать куш
+            {pendingCoup ? 'Открыть куш' : 'Раздать куш'}
           </button>
         </div>
       </div>

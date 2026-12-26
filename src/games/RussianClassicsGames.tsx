@@ -15,7 +15,7 @@ import { foley } from '../core/audio';
 import { formatMoney, useEconomy } from '../core/economy';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard } from '../components/cards/PlayingCard';
-import { OpponentAvatar, VolumetricDeck } from '../components/table/TableRealism';
+import { OpponentAvatar, PhysicalDiscardPile, VolumetricDeck } from '../components/table/TableRealism';
 import { IconRefresh, IconShield, IconTrophy, SuitPip } from '../components/icons/Icons';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 
@@ -61,6 +61,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
   const [bouts, setBouts] = useState<DurakBout[]>([]);
   const [sweepingDir, setSweepingDir] = useState<'bito' | 'player' | 'ai' | null>(null);
   const [discardCount, setDiscardCount] = useState(0);
+  const [lastBitoCards, setLastBitoCards] = useState<Card[]>([]);
   const [turnRole, setTurnRole] = useState<'player-attack' | 'player-defend' | 'ai-thinking' | 'finished'>('player-attack');
   const [selectedBoutIdx, setSelectedBoutIdx] = useState<number>(0);
   const [defenseMode, setDefenseMode] = useState<'beat' | 'transfer'>('beat');
@@ -81,6 +82,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
     }
 
     foley.shuffle();
+    foley.dealCadence(6, 90);
     const fresh = shuffleCards(createDeck('36'));
     const p = fresh.slice(0, 6);
     const a = fresh.slice(6, 12);
@@ -104,6 +106,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
     setBouts([]);
     setSweepingDir(null);
     setDiscardCount(0);
+    setLastBitoCards([]);
     setWinner(null);
     setDefenseMode('beat');
     setSelectedBoutIdx(0);
@@ -250,9 +253,11 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
           setTurnRole('player-defend');
           setBanner(`Подкинута ${getCardFullNameRu(throwCard)}`);
         } else if (uncoveredCount === 0) {
-          const count = bouts.length * 2;
+          const bitoCards = bouts.flatMap((b) => (b.defense ? [b.attack, b.defense] : [b.attack]));
+          const count = bitoCards.length;
           sweepTableAndRefill('bito', () => {
             setDiscardCount((c) => c + count);
+            setLastBitoCards(bitoCards);
             refillAndCheckEnd(deck, playerHand, aiHand, false, true, 'Бито •');
           });
         } else {
@@ -288,7 +293,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
     return false;
   };
 
-  const handlePlayerCardClick = (card: Card) => {
+  const handlePlayerCardClick = (card: Card, forcedBoutIdx?: number) => {
     if (sweepingDir !== null) return;
 
     if (turnRole === 'player-attack') {
@@ -354,9 +359,10 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
     }
 
     if (turnRole === 'player-defend') {
+      const preferredIdx = forcedBoutIdx !== undefined ? forcedBoutIdx : selectedBoutIdx;
       const activeIdx =
-        bouts[selectedBoutIdx] && !bouts[selectedBoutIdx].defense
-          ? selectedBoutIdx
+        bouts[preferredIdx] && !bouts[preferredIdx].defense
+          ? preferredIdx
           : bouts.findIndex((b) => !b.defense);
       if (activeIdx < 0) return;
 
@@ -423,9 +429,11 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
 
   const handleCallBito = () => {
     if (turnRole !== 'player-attack' || bouts.length === 0 || sweepingDir !== null) return;
-    const count = bouts.length * 2;
+    const bitoCards = bouts.flatMap((b) => (b.defense ? [b.attack, b.defense] : [b.attack]));
+    const count = bitoCards.length;
     sweepTableAndRefill('bito', () => {
       setDiscardCount((c) => c + count);
+      setLastBitoCards(bitoCards);
       refillAndCheckEnd(deck, playerHand, aiHand, true, false, 'Бито •');
     });
   };
@@ -518,45 +526,55 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
               </div>
             </div>
 
-            {/* Volumetric 3D Deck + Sideways Open Trump + Minimal Caption Underneath */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.45rem' }}>
-              {deck.length > 0 && trumpCard && (
-                <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>
-                  <div style={{ transform: 'rotate(-90deg)', marginRight: -24, zIndex: 1 }}>
-                    <PlayingCard
-                      card={trumpCard}
-                      faceUp
-                      size="sm"
-                      dealFrom="none"
-                      locale={state.indexLocale}
-                      fourColor={state.fourColorDeck}
-                    />
-                  </div>
-                  {deck.length > 1 && (
-                    <div style={{ position: 'relative', zIndex: 3 }}>
-                      <VolumetricDeck
-                        count={deck.length}
-                        maxCount={36}
-                        topCard={deck[0]}
-                        backId={state.equippedBack}
+            {/* Volumetric 3D Deck + Sideways Open Trump + Physical Messy Discard Pile ("Бито") */}
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.1rem' }}>
+              <PhysicalDiscardPile
+                totalCount={discardCount}
+                lastCards={lastBitoCards}
+                backId={state.equippedBack}
+                locale={state.indexLocale}
+                fourColor={state.fourColorDeck}
+                label="Бито"
+              />
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.45rem' }}>
+                {deck.length > 0 && trumpCard && (
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>
+                    <div style={{ transform: 'rotate(-90deg)', marginRight: -24, zIndex: 1 }}>
+                      <PlayingCard
+                        card={trumpCard}
+                        faceUp
                         size="sm"
-                        showCountBadge
+                        dealFrom="none"
+                        locale={state.indexLocale}
+                        fourColor={state.fourColorDeck}
                       />
                     </div>
-                  )}
-                </div>
-              )}
+                    {deck.length > 1 && (
+                      <div style={{ position: 'relative', zIndex: 3 }}>
+                        <VolumetricDeck
+                          count={deck.length}
+                          maxCount={36}
+                          topCard={deck[0]}
+                          backId={state.equippedBack}
+                          size="sm"
+                          showCountBadge
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
 
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.76rem', color: 'rgba(250,246,238,0.8)' }}>
-                <SuitPip
-                  suit={trumpSuit}
-                  size={13}
-                  fourColor={state.fourColorDeck}
-                  colorOverride={trumpSuit === 'hearts' || trumpSuit === 'diamonds' ? '#F26B73' : '#EAE3D2'}
-                />
-                <span>
-                  {SUIT_NAMES_RU[trumpSuit].nom} • Бито {discardCount}
-                </span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.76rem', color: 'rgba(250,246,238,0.8)' }}>
+                  <SuitPip
+                    suit={trumpSuit}
+                    size={13}
+                    fourColor={state.fourColorDeck}
+                    colorOverride={trumpSuit === 'hearts' || trumpSuit === 'diamonds' ? '#F26B73' : '#EAE3D2'}
+                  />
+                  <span>
+                    {SUIT_NAMES_RU[trumpSuit].nom} • Бито {discardCount}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -568,6 +586,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
             </div>
 
             <motion.div
+              data-drop-zone="durak-table"
               animate={
                 sweepingDir === 'bito'
                   ? { x: 240, opacity: 0, scale: 0.85, rotate: 12 }
@@ -583,8 +602,12 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                 flexWrap: 'wrap',
                 justifyContent: 'center',
                 gap: '1.35rem',
-                minHeight: 162,
+                minHeight: 168,
+                minWidth: 340,
+                padding: '0.45rem 1.25rem',
+                borderRadius: 20,
                 alignItems: 'center',
+                transition: 'box-shadow 160ms ease, background 160ms ease',
               }}
             >
               {bouts.map((bout, idx) => {
@@ -592,6 +615,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                 return (
                   <div
                     key={bout.attack.id}
+                    data-drop-zone={!bout.defense ? `durak-bout-${idx}` : undefined}
                     onClick={() => {
                       if (!bout.defense) setSelectedBoutIdx(idx);
                     }}
@@ -599,6 +623,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                       position: 'relative',
                       width: 118,
                       height: 156,
+                      borderRadius: 12,
                       cursor: !bout.defense ? 'pointer' : 'default',
                       isolation: 'isolate',
                     }}
@@ -705,7 +730,17 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                     layoutScope={scopeId}
                     dealIndex={idx}
                     playable={legal}
-                    flickToPlay={legal}
+                    draggableZone={legal}
+                    onDropOnZone={(zoneId) => {
+                      if (!legal) return;
+                      if (zoneId.startsWith('durak-bout-')) {
+                        const bIdx = Number(zoneId.replace('durak-bout-', ''));
+                        setSelectedBoutIdx(bIdx);
+                        handlePlayerCardClick(card, bIdx);
+                      } else if (zoneId === 'durak-table') {
+                        handlePlayerCardClick(card);
+                      }
+                    }}
                     dimmed={turnRole !== 'finished' && !legal && (turnRole === 'player-attack' ? bouts.length > 0 : true)}
                     locale={state.indexLocale}
                     fourColor={state.fourColorDeck}

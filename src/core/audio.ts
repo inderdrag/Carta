@@ -134,6 +134,14 @@ class FoleyAudioEngine {
     setTimeout(() => this.cardSnap(), 290);
   }
 
+  /** Live dealer cadence: one crisp slide per card dealt around the table */
+  dealCadence(count = 4, stepMs = 90) {
+    const n = Math.min(10, Math.max(1, count));
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => this.cardSlide(), i * stepMs);
+    }
+  }
+
   /** Authentic ceramic/clay casino chip clink */
   chipClink(pitchShift = 1) {
     const ctx = this.ensureContext();

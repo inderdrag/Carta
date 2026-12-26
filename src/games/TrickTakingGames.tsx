@@ -14,7 +14,7 @@ import { formatMoney, useEconomy } from '../core/economy';
 import { foley } from '../core/audio';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard } from '../components/cards/PlayingCard';
-import { OpponentAvatar } from '../components/table/TableRealism';
+import { OpponentAvatar, PhysicalDiscardPile } from '../components/table/TableRealism';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 import {
   IconCheck,
@@ -421,6 +421,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
 
   const [capturedCards, setCapturedCards] = useState<[Card[], Card[], Card[]]>([[], [], []]);
   const [tricksCount, setTricksCount] = useState<[number, number, number]>([0, 0, 0]);
+  const [lastTrickCards, setLastTrickCards] = useState<Card[]>([]);
   const [trick, setTrick] = useState<PlayedTrickCard[]>([]);
   const [currentTurn, setCurrentTurn] = useState<number>(0);
   const [trickWinner, setTrickWinner] = useState<number | null>(null);
@@ -462,6 +463,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
         auctionTimerRef.current = null;
       }
       foley.shuffle();
+      foley.dealCadence(7, 85);
       const nextDeal = dealThousandHand();
       setDeal(nextDeal);
       setHands(nextDeal.hands);
@@ -479,6 +481,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
       setMarriageBanner(null);
       setCapturedCards([[], [], []]);
       setTricksCount([0, 0, 0]);
+      setLastTrickCards([]);
       setTrick([]);
       setCurrentTurn(0);
       setTrickWinner(null);
@@ -758,6 +761,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
 
       setCapturedCards(nextCaptured);
       setTricksCount(nextTricksCount);
+      setLastTrickCards(wonCards);
       setTrick([]);
       setTrickWinner(null);
 
@@ -1314,8 +1318,19 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
             </div>
           )}
 
-          {/* Phase 4: Active 3-Seat Trick Triangle */}
+          {/* Phase 4: Active 3-Seat Trick Triangle + Physical Messy Discard Pile */}
           {phase === 'playing' && (
+            <>
+              <div style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', zIndex: 18 }}>
+                <PhysicalDiscardPile
+                  totalCount={(tricksCount[0] + tricksCount[1] + tricksCount[2]) * 3}
+                  lastCards={lastTrickCards}
+                  backId={econ.equippedBack}
+                  locale={econ.indexLocale}
+                  fourColor={econ.fourColorDeck}
+                  label="Взятки"
+                />
+              </div>
             <div
               style={{
                 display: 'grid',
@@ -1372,6 +1387,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
                 );
               })}
             </div>
+            </>
           )}
 
           {/* Phase 5: End-of-Hand Salon Ledger */}
