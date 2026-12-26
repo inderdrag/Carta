@@ -14,7 +14,7 @@ import {
 import { AccountMode, formatMoney, useEconomy } from '../core/economy';
 import { foley } from '../core/audio';
 import { GAMES_CATALOG, GameId, GameTableProps } from '../core/gameCatalog';
-import { CardSize, PlayingCard } from '../components/cards/PlayingCard';
+import { CardSize, PlayingCard, getScaledCardDims, useCardViewportScale } from '../components/cards/PlayingCard';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 import {
   IconArrowUpRight,
@@ -33,14 +33,6 @@ import {
 /* ==========================================================================
    Solitaire Core Domain Helpers (Ace rank === 14 -> Solitaire value === 1)
    ========================================================================== */
-
-const CARD_DIMS: Record<CardSize, { w: number; h: number; radius: number }> = {
-  xs: { w: 54, h: 76, radius: 7 },
-  sm: { w: 72, h: 101, radius: 9 },
-  md: { w: 94, h: 132, radius: 11 },
-  lg: { w: 118, h: 165, radius: 13 },
-  xl: { w: 176, h: 246, radius: 18 },
-};
 
 /**
  * Critical mapping: in core/cards.ts Ace has rank === 14.
@@ -128,22 +120,21 @@ function useCtrlZUndo(onUndo: () => void, enabled: boolean) {
   }, [onUndo, enabled]);
 }
 
-function getStackMarginTop(prevFaceUp: boolean, colLength: number, size: CardSize): number {
-  const h = CARD_DIMS[size].h;
+function getStackMarginTop(prevFaceUp: boolean, colLength: number, size: CardSize, scale = 1): number {
+  const h = getScaledCardDims(size, scale).h;
   if (size === 'xs') {
     if (!prevFaceUp) {
-      const visible = colLength > 16 ? 7 : 10;
+      const visible = Math.round((colLength > 16 ? 8 : 11) * scale);
       return -(h - visible);
     }
-    const visible = colLength > 17 ? 18 : colLength > 13 ? 20 : 23;
+    const visible = Math.round((colLength > 17 ? 19 : colLength > 13 ? 22 : 25) * scale);
     return -(h - visible);
   }
-  // size === 'sm' (or larger)
   if (!prevFaceUp) {
-    const visible = colLength > 16 ? 8 : 12;
+    const visible = Math.round((colLength > 16 ? 10 : 14) * scale);
     return -(h - visible);
   }
-  const visible = colLength > 17 ? 22 : colLength > 13 ? 25 : 29;
+  const visible = Math.round((colLength > 17 ? 24 : colLength > 13 ? 28 : 33) * scale);
   return -(h - visible);
 }
 
@@ -160,7 +151,8 @@ const BaizeSlot: React.FC<{
   onClick?: () => void;
   children?: React.ReactNode;
 }> = ({ size, activeTarget = false, label, suit, fourColor = false, onClick, children }) => {
-  const dims = CARD_DIMS[size];
+  const vpScale = useCardViewportScale();
+  const dims = getScaledCardDims(size, vpScale);
   return (
     <div
       role={onClick ? 'button' : undefined}
@@ -538,7 +530,7 @@ const SalonHudFrame: React.FC<{
             'radial-gradient(ellipse 80% 70% at 50% 35%, rgba(250, 246, 238, 0.055) 0%, rgba(17, 53, 38, 0.2) 60%, rgba(8, 22, 16, 0.45) 100%)',
           border: '1px solid #27332D',
           boxShadow: '0 26px 52px -14px rgba(4, 10, 7, 0.72), inset 0 1px 0 rgba(200, 159, 83, 0.2)',
-          minHeight: 480,
+          minHeight: 'clamp(500px, calc(100dvh - 205px), 900px)',
         }}
       >
         {children}
@@ -1108,9 +1100,10 @@ const KlondikeTable: React.FC<{
     executeMoveToTableau(selected, colIdx);
   };
 
+  const vpScale = useCardViewportScale();
   const selectedHead = selected ? getSelectedCards(selected)[0] ?? null : null;
   const visibleWaste = drawCount === 3 ? board.waste.slice(-3) : board.waste.slice(-1);
-  const dims = CARD_DIMS[cardSize];
+  const dims = getScaledCardDims(cardSize, vpScale);
 
   return (
     <SalonHudFrame
@@ -1331,7 +1324,7 @@ const KlondikeTable: React.FC<{
                     const marginTop =
                       cardIdx === 0
                         ? 0
-                        : getStackMarginTop(Boolean(col[cardIdx - 1].faceUp), col.length, cardSize);
+                        : getStackMarginTop(Boolean(col[cardIdx - 1].faceUp), col.length, cardSize, vpScale);
 
                     return (
                       <div
@@ -1849,8 +1842,9 @@ const SpiderTable: React.FC<{
       ? board.columns[selected.col][selected.index]
       : null;
 
+  const vpScale = useCardViewportScale();
   const dealsLeft = Math.floor(board.stock.length / 10);
-  const dims = CARD_DIMS[cardSize];
+  const dims = getScaledCardDims(cardSize, vpScale);
 
   return (
     <SalonHudFrame
@@ -2048,7 +2042,7 @@ const SpiderTable: React.FC<{
                     const marginTop =
                       cardIdx === 0
                         ? 0
-                        : getStackMarginTop(Boolean(col[cardIdx - 1].faceUp), col.length, cardSize);
+                        : getStackMarginTop(Boolean(col[cardIdx - 1].faceUp), col.length, cardSize, vpScale);
 
                     return (
                       <div
@@ -2618,9 +2612,10 @@ const FreeCellTable: React.FC<{
     setStatusText('Прямых ходов не найдено — задействуйте свободные ячейки.');
   };
 
+  const vpScale = useCardViewportScale();
   const selectedCards = selected ? getSelectedCards(selected) : [];
   const selectedHead = selectedCards[0] ?? null;
-  const dims = CARD_DIMS[cardSize];
+  const dims = getScaledCardDims(cardSize, vpScale);
 
   return (
     <SalonHudFrame
@@ -2826,7 +2821,7 @@ const FreeCellTable: React.FC<{
                       cardIdx >= selected.index;
                     const isTopCard = cardIdx === col.length - 1;
                     const validSubRun = isValidFreeCellRun(col, cardIdx);
-                    const marginTop = cardIdx === 0 ? 0 : getStackMarginTop(true, col.length, cardSize);
+                    const marginTop = cardIdx === 0 ? 0 : getStackMarginTop(true, col.length, cardSize, vpScale);
 
                     return (
                       <div
@@ -3287,9 +3282,10 @@ const PyramidTable: React.FC<{
   const selectedCard = selected ? getCardAtPyramidLoc(board, selected) : null;
   const neededPartnerVal = selectedCard ? 13 - solVal(selectedCard.rank) : null;
 
-  const dims = CARD_DIMS[cardSize];
-  const stepX = cardSize === 'xs' ? 60 : 80;
-  const stepY = cardSize === 'xs' ? 35 : 45;
+  const vpScale = useCardViewportScale();
+  const dims = getScaledCardDims(cardSize, vpScale);
+  const stepX = Math.round(dims.w * 1.12);
+  const stepY = Math.round(dims.h * 0.44);
   const pyramidWidth = 6 * stepX + dims.w;
   const pyramidHeight = 6 * stepY + dims.h;
 

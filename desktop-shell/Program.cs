@@ -8,6 +8,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +23,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         ApplicationConfiguration.Initialize();
 
         string? distDir = ResolveDistDirectory() ?? ExtractEmbeddedDist();
@@ -51,10 +53,15 @@ internal static class Program
                 .GetManifestResourceStream("CartaDesktop.dist.zip");
             if (resStream is null) return null;
 
+            using var ms = new MemoryStream();
+            resStream.CopyTo(ms);
+            byte[] zipBytes = ms.ToArray();
+            string hashHex = Convert.ToHexString(SHA256.HashData(zipBytes))[..12].ToLowerInvariant();
+
             string cacheDir = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "CartaClub",
-                $"bundle-{resStream.Length}"
+                $"bundle-{hashHex}"
             );
 
             if (!File.Exists(Path.Combine(cacheDir, "index.html")))
@@ -64,7 +71,8 @@ internal static class Program
                     Directory.Delete(cacheDir, true);
                 }
                 Directory.CreateDirectory(cacheDir);
-                using var archive = new ZipArchive(resStream, ZipArchiveMode.Read);
+                ms.Position = 0;
+                using var archive = new ZipArchive(ms, ZipArchiveMode.Read);
                 archive.ExtractToDirectory(cacheDir, overwriteFiles: true);
             }
 
@@ -138,18 +146,16 @@ internal sealed class CartaMainForm : Form
         Text = "Carta — Клуб карточных игр";
         BackColor = Color.FromArgb(12, 24, 19); // #0C1813 Deep Pine
         ForeColor = Color.FromArgb(250, 246, 238);
-        MinimumSize = new Size(980, 660);
+        MinimumSize = new Size(960, 640);
+        AutoScaleMode = AutoScaleMode.Dpi;
 
         Rectangle workArea = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1440, 920);
-        int targetW = Math.Min(1460, Math.Max(1040, workArea.Width - 64));
-        int targetH = Math.Min(940, Math.Max(700, workArea.Height - 56));
-        Size = new Size(targetW, targetH);
+        int targetW = (int)Math.Round(workArea.Width * 0.9);
+        int targetH = (int)Math.Round(workArea.Height * 0.9);
+        Size = new Size(Math.Max(1024, targetW), Math.Max(680, targetH));
         StartPosition = FormStartPosition.CenterScreen;
-
-        if (workArea.Width <= 1366 || workArea.Height <= 800)
-        {
-            WindowState = FormWindowState.Maximized;
-        }
+        // Open maximized so the card table fills the user's monitor natively
+        WindowState = FormWindowState.Maximized;
 
         try
         {

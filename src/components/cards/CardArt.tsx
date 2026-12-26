@@ -469,17 +469,89 @@ export const CardFaceArtwork: React.FC<{
   const courtClipTop = `clip-top-${uid}`;
   const brass = '#C69A48';
 
-  // Numbered cards 2..10
+  // Numbered cards 2..10 — Museum-Grade Copperplate Engraved Vector SVG (Infinite Resolution)
   if (rank >= 2 && rank <= 10) {
     const pips = PIP_LAYOUTS[rank] ?? [];
+    const rankStr = String(rank);
+    const pipScale = rank >= 9 ? 0.88 : rank >= 7 ? 0.94 : 1.02;
+
     return (
-      <svg viewBox="0 0 200 280" width="100%" height="100%" aria-hidden="true">
+      <svg viewBox="0 0 200 280" width="100%" height="100%" aria-hidden="true" style={{ display: 'block' }}>
+        {/* Pure Warm Ivory Cotton Paper */}
+        <rect x="0" y="0" width="200" height="280" fill="#FAF6EE" />
+
+        {/* Ornate Antique-Gold Engraved Filigree Frame with Corner Index Cutaways */}
+        <path
+          d="M 44 12 H 184 A 4 4 0 0 1 188 16 V 202 H 162 A 6 6 0 0 0 156 208 V 268 H 16 A 4 4 0 0 1 12 264 V 78 H 38 A 6 6 0 0 0 44 72 Z"
+          fill="none"
+          stroke={brass}
+          strokeWidth="1.45"
+          opacity="0.86"
+        />
+        <path
+          d="M 48 16 H 180 A 3 3 0 0 1 183 19 V 198 H 159 A 7 7 0 0 0 152 205 V 264 H 20 A 3 3 0 0 1 17 261 V 82 H 41 A 7 7 0 0 0 48 75 Z"
+          fill="none"
+          stroke="#19191C"
+          strokeWidth="0.6"
+          opacity="0.3"
+        />
+
+        {/* Delicate Brass Corner Rosette Filigree (Top-Right & Bottom-Left) */}
+        <g stroke={brass} fill="none" strokeWidth="1.15" opacity="0.78">
+          <path d="M 166 16 Q 183 16 183 33" />
+          <circle cx="177" cy="22" r="2.2" fill={brass} />
+          <path d="M 34 264 Q 17 264 17 247" />
+          <circle cx="23" cy="258" r="2.2" fill={brass} />
+        </g>
+
+        {/* Top-Left Razor-Sharp Serif Index & Suit Pip */}
+        <g transform="translate(24, 37)">
+          <text
+            x="0"
+            y="0"
+            textAnchor="middle"
+            fill={suitColor}
+            fontFamily="Gelasio, Georgia, serif"
+            fontWeight="700"
+            fontSize={rank === 10 ? '26' : '29'}
+            letterSpacing={rank === 10 ? '-1.8' : '0'}
+          >
+            {rankStr}
+          </text>
+          <g transform="translate(0, 20)">
+            <SuitShape suit={suit} fill={suitColor} scale={0.68} />
+          </g>
+        </g>
+
+        {/* Bottom-Right 180° Inverted Index & Suit Pip */}
+        <g transform="translate(176, 243) rotate(180)">
+          <text
+            x="0"
+            y="0"
+            textAnchor="middle"
+            fill={suitColor}
+            fontFamily="Gelasio, Georgia, serif"
+            fontWeight="700"
+            fontSize={rank === 10 ? '26' : '29'}
+            letterSpacing={rank === 10 ? '-1.8' : '0'}
+          >
+            {rankStr}
+          </text>
+          <g transform="translate(0, 20)">
+            <SuitShape suit={suit} fill={suitColor} scale={0.68} />
+          </g>
+        </g>
+
+        {/* Sculpted Symmetrical Center Pips with Subtle Gold Engraved Detail */}
         {pips.map((p, idx) => (
           <g
             key={idx}
             transform={`translate(${p.x}, ${p.y}) ${p.inv ? 'rotate(180)' : ''}`}
           >
-            <SuitShape suit={suit} fill={suitColor} scale={0.82} />
+            <SuitShape suit={suit} fill={suitColor} scale={pipScale} />
+            <g opacity="0.2">
+              <SuitShape suit={suit} fill="#EAD19A" scale={pipScale * 0.4} />
+            </g>
           </g>
         ))}
       </svg>

@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Card,
@@ -16,13 +16,43 @@ import { CardFaceArtwork } from './CardArt';
 
 export type CardSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-const SIZE_DIMS: Record<CardSize, { w: number; h: number; radius: number; ruPatchFont: number }> = {
-  xs: { w: 56, h: 78, radius: 6, ruPatchFont: 10 },
-  sm: { w: 74, h: 104, radius: 8, ruPatchFont: 12.5 },
-  md: { w: 98, h: 137, radius: 9, ruPatchFont: 15.5 },
-  lg: { w: 122, h: 171, radius: 11, ruPatchFont: 19 },
-  xl: { w: 204, h: 286, radius: 14, ruPatchFont: 28 },
+const BASE_SIZE_DIMS: Record<CardSize, { w: number; h: number; radius: number; ruPatchFont: number }> = {
+  xs: { w: 58, h: 81, radius: 6, ruPatchFont: 10 },
+  sm: { w: 78, h: 109, radius: 8, ruPatchFont: 13 },
+  md: { w: 106, h: 148, radius: 10, ruPatchFont: 17 },
+  lg: { w: 132, h: 185, radius: 12, ruPatchFont: 21 },
+  xl: { w: 224, h: 314, radius: 16, ruPatchFont: 31 },
 };
+
+function computeViewportCardScale(): number {
+  if (typeof window === 'undefined') return 1;
+  const wScale = window.innerWidth / 1440;
+  const hScale = window.innerHeight / 880;
+  const raw = Math.min(wScale, hScale);
+  return Math.max(0.86, Math.min(1.28, raw));
+}
+
+export function useCardViewportScale(): number {
+  const [scale, setScale] = useState<number>(() => computeViewportCardScale());
+  useEffect(() => {
+    const onResize = () => setScale(computeViewportCardScale());
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return scale;
+}
+
+export function getScaledCardDims(size: CardSize, scale: number) {
+  const base = BASE_SIZE_DIMS[size];
+  // Scale smoothly on desktop monitors so cards command the table at 1080p/1440p/4K
+  const effective = size === 'xs' || size === 'sm' ? Math.max(0.92, Math.min(1.16, scale)) : scale;
+  return {
+    w: Math.round(base.w * effective),
+    h: Math.round(base.h * effective),
+    radius: Math.max(6, Math.round(base.radius * effective)),
+    ruPatchFont: Math.round(base.ruPatchFont * effective),
+  };
+}
 
 const FLIGHT_SPRING = {
   type: 'spring' as const,
@@ -80,7 +110,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   badge,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const dims = SIZE_DIMS[size];
+  const vpScale = useCardViewportScale();
+  const dims = getScaledCardDims(size, vpScale);
 
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -183,8 +214,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     onClick();
   };
 
-  const yLift = selected ? -16 : isHovered && interactive ? -11 : playable ? -3 : 0;
-  const hoverScale = isPressed ? 0.965 : isHovered && interactive ? 1.035 : 1;
+  const yLift = selected ? -18 : isHovered && interactive ? -12 : playable ? -5 : dimmed ? 4 : 0;
+  const hoverScale = isPressed ? 0.965 : isHovered && interactive ? 1.038 : 1;
 
   const initialAnim =
     dealFrom === 'none'
@@ -196,9 +227,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           : { opacity: 0, x: 42, y: -38, scale: 0.84, rotate: -7 };
 
   const sharedLayoutId = layoutScope ? `${layoutScope}-${card.id}` : undefined;
-  const isRasterCard = card.rank >= 2 && card.rank <= 14;
-  const faceSrc = isRasterCard ? `./cards/faces/${card.suit}-${card.rank}.jpg` : null;
-  const backSrc = `./cards/backs/${backId}.jpg`;
+  // Hybrid Precision Print:
+  // - Aces (14) and Court Cards (11, 12, 13): 600x840 lossless High-DPI copperplate PNGs
+  // - Number Cards (2..10) & Jokers (15): Infinite-resolution copperplate vector SVG
+  const isHdPortraitCard = card.rank >= 11 && card.rank <= 14;
+  const faceSrc = isHdPortraitCard ? `./cards/faces/${card.suit}-${card.rank}.png` : null;
+  const backSrc = `./cards/backs/${backId}.png`;
 
   // Optional Cyrillic letter patch when Russian locale ('ru') is explicitly chosen on J/Q/K/A
   const showRuLetterPatch = locale === 'ru' && card.rank >= 11 && card.rank <= 14;
@@ -376,13 +410,13 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               </>
             )}
 
-            {/* Opaque surface dimming veil (NEVER makes card semi-transparent!) */}
+            {/* Subtle opaque parchment dim for unplayable cards — stays bright & razor-readable! */}
             {dimmed && (
               <div
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'rgba(10, 22, 16, 0.44)',
+                  background: 'rgba(18, 28, 23, 0.16)',
                   zIndex: 5,
                   pointerEvents: 'none',
                 }}

@@ -237,7 +237,7 @@ export const App: React.FC = () => {
     [activeGameId]
   );
 
-  // Preload all 52 copperplate card faces and 8 luxury backs so every deal is instantaneous
+  // Preload all high-DPI copperplate Aces, Court Cards, and 8 luxury backs
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const suits = ['spades', 'hearts', 'diamonds', 'clubs'];
@@ -252,16 +252,16 @@ export const App: React.FC = () => {
         'royal-bordeaux',
       ];
       for (const s of suits) {
-        for (let r = 2; r <= 14; r++) {
+        for (const r of [11, 12, 13, 14]) {
           const img = new Image();
-          img.src = `./cards/faces/${s}-${r}.jpg`;
+          img.src = `./cards/faces/${s}-${r}.png`;
         }
       }
       for (const b of backs) {
         const img = new Image();
-        img.src = `./cards/backs/${b}.jpg`;
+        img.src = `./cards/backs/${b}.png`;
       }
-    }, 150);
+    }, 120);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -326,7 +326,7 @@ export const App: React.FC = () => {
       >
         <div
           style={{
-            maxWidth: 1280,
+            maxWidth: 'var(--app-max-width)',
             height: '100%',
             margin: '0 auto',
             display: 'flex',
@@ -472,8 +472,18 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main style={{ flex: 1, width: '100%', maxWidth: 1280, margin: '0 auto', padding: '1.15rem 1.75rem 2.5rem' }}>
+      {/* Main Content — Full-Viewport Adaptive */}
+      <main
+        style={{
+          flex: 1,
+          width: '100%',
+          maxWidth: 'var(--app-max-width)',
+          margin: '0 auto',
+          padding: activeGame ? '0.75rem clamp(1rem, 2vw, 2rem) 1.25rem' : '1.15rem clamp(1rem, 2.2vw, 2.25rem) 2.5rem',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         <AnimatePresence mode="wait">
           {activeGame ? (
             <motion.section

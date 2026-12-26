@@ -502,7 +502,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.45rem' }}>
               {deck.length > 0 && trumpCard && (
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>
-                  <div style={{ transform: 'rotate(-90deg)', marginRight: -34, zIndex: 1 }}>
+                  <div style={{ transform: 'rotate(-90deg)', marginRight: -24, zIndex: 1 }}>
                     <PlayingCard
                       card={trumpCard}
                       faceUp

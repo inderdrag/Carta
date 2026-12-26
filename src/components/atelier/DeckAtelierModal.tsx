@@ -413,7 +413,7 @@ export const DeckAtelierModal: React.FC<{
                           }}
                         >
                           <img
-                            src={`./cards/backs/${back.id}.jpg`}
+                            src={`./cards/backs/${back.id}.png`}
                             alt={back.name}
                             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                           />

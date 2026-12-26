@@ -58,6 +58,9 @@
   --font-display: 'Gelasio', Georgia, 'Times New Roman', serif;
   --font-sans: 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --app-max-width: min(1760px, 97vw);
+  --arena-min-height: clamp(560px, calc(100dvh - 134px), 960px);
 }
 
 [data-theme='ivory'] {
@@ -352,9 +355,11 @@ body {
   border-color: var(--border-subtle);
 }
 
-/* Stitch Baize & Special Salon Tables */
+/* Stitch Baize & Special Salon Tables — Full-Viewport Adaptive */
 .felt-arena {
   position: relative;
+  width: 100%;
+  min-height: var(--arena-min-height) !important;
   background: var(--table-surface, radial-gradient(ellipse 75% 65% at 50% 45%, rgba(250, 246, 238, 0.055) 0%, #123527 48%, #0b2319 100%));
   border-radius: 22px;
   border: 1px solid var(--border-subtle);
@@ -374,6 +379,7 @@ body {
 
 /* Oval Walnut Rail & Recessed Poker Felt (carta_6) */
 .walnut-rail {
+  width: 100%;
   background: linear-gradient(165deg, #2b1e17 0%, #1b120e 55%, #120b08 100%);
   border-radius: 9999px;
   padding: 15px;
@@ -381,6 +387,7 @@ body {
 }
 
 .poker-oval-felt {
+  min-height: clamp(500px, calc(100dvh - 205px), 860px) !important;
   background-color: #0f2f22;
   background-image: radial-gradient(ellipse 68% 58% at 50% 48%, rgba(250, 246, 238, 0.065) 0%, rgba(15, 47, 34, 0.25) 55%, rgba(6, 20, 14, 0.58) 100%);
   border-radius: 9999px;
@@ -390,6 +397,8 @@ body {
 /* Velvet Burgundy Baccarat Table (carta_3) */
 .burgundy-arena {
   position: relative;
+  width: 100%;
+  min-height: var(--arena-min-height) !important;
   background-color: #18080c;
   background-image: radial-gradient(ellipse 75% 65% at 50% 42%, #2e1018 0%, #220b12 55%, #18080c 100%);
   border-radius: 22px;

@@ -885,7 +885,7 @@ const StoOdnoTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) 
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem',
-          minHeight: 540,
+          minHeight: 'var(--arena-min-height)',
           justifyContent: 'space-between',
           overflow: 'hidden',
         }}
@@ -2326,7 +2326,7 @@ const GinRummyTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet })
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem',
-          minHeight: 560,
+          minHeight: 'var(--arena-min-height)',
           justifyContent: 'space-between',
           overflow: 'hidden',
         }}
