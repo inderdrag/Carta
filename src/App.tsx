@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { GameGuide } from './components/GameGuide';
 import { useEffects } from './components/Effects';
 import { Card } from './core/cards';
 import { foley } from './core/audio';
@@ -11,11 +12,10 @@ import {
   GameId,
   GameSpec,
 } from './core/gameCatalog';
-import { SPRING_SHEET, SPRING_UI } from './core/springs';
+import { SPRING_UI } from './core/springs';
 import { PlayingCard } from './components/cards/PlayingCard';
 import {
   IconBook,
-  IconClose,
   IconMoon,
   IconSearch,
   IconSun,
@@ -76,9 +76,9 @@ function getTileCards(game: GameSpec): [Card, Card] {
 }
 
 const SHORT_SUBTITLES: Record<GameId, string> = {
-  'durak-podkidnoy': '2–4 игрока • Колода 36 карт',
+  'durak-podkidnoy': 'Дуэль с ИИ • Колода 36 карт',
   'durak-perevodnoy': 'Перевод атаки • Колода 36 карт',
-  'texas-holdem': '4 игрока • Безлимитный стол',
+  'texas-holdem': '4 игрока • 5 общих карт',
   'blackjack-21': 'Против дилера • Классика и Очко',
   'thousand-1000': '3 игрока • Марьяж и прикуп',
   klondike: 'Одиночная игра • 52 карты',
@@ -120,9 +120,10 @@ const GameGalleryTile: React.FC<{
   game: GameSpec;
   index: number;
   onOpen: () => void;
+  onRules: () => void;
   locale: 'ru' | 'intl';
   fourColor: boolean;
-}> = ({ game, index, onOpen, locale, fourColor }) => {
+}> = ({ game, index, onOpen, onRules, locale, fourColor }) => {
   const [hovered, setHovered] = useState(false);
   const [c1, c2] = useMemo(() => getTileCards(game), [game]);
 
@@ -136,15 +137,6 @@ const GameGalleryTile: React.FC<{
       whileTap={{ scale: 0.985, transition: { duration: 0.1 } }}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
       style={{
         borderRadius: 22,
         padding: '1rem',
@@ -219,6 +211,10 @@ const GameGalleryTile: React.FC<{
           {SHORT_SUBTITLES[game.id]}
         </div>
       </div>
+      <button type="button" className="tile-play" onClick={onOpen} aria-label={game.title} />
+      <button type="button" className="tile-guide" onClick={onRules} aria-label={`Как играть — ${game.title}`}>
+        <IconBook size={15} /> Как играть
+      </button>
     </motion.div>
   );
 };
@@ -798,6 +794,7 @@ export const App: React.FC = () => {
                     index={index}
                     game={game}
                     onOpen={() => openGame(game.id)}
+                    onRules={() => setRulesGame(game)}
                     locale={state.indexLocale}
                     fourColor={state.fourColorDeck}
                   />
@@ -814,61 +811,7 @@ export const App: React.FC = () => {
       <SitGoTournamentModal open={sitGoOpen} onClose={() => setSitGoOpen(false)} />
 
       <AnimatePresence>
-        {rulesGame && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            onClick={() => setRulesGame(null)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'var(--material-scrim)',
-              backdropFilter: 'blur(10px)',
-              zIndex: 210,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '1.25rem',
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
-              transition={SPRING_SHEET}
-              onClick={(e) => e.stopPropagation()}
-              className="apple-sheet rules-sheet"
-              role="dialog" aria-modal="true" aria-label="Правила игры" tabIndex={-1}
-              style={{
-                width: '100%',
-                maxWidth: 520,
-                borderRadius: 24,
-                padding: '1.35rem 1.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.9rem',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 className="font-display" style={{ margin: 0, fontSize: '1.15rem' }}>
-                  {rulesGame.title}
-                </h2>
-                <button type="button" aria-label="Закрыть" className="apple-btn" onClick={() => setRulesGame(null)} style={{ padding: '0.34rem' }}>
-                  <IconClose size={16} />
-                </button>
-              </div>
-              <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {rulesGame.rules.map((r, i) => (
-                  <li key={i} className="type-body" style={{ color: 'var(--fg-secondary)' }}>
-                    {r}
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          </motion.div>
-        )}
+        {rulesGame && <GameGuide game={rulesGame} onClose={() => setRulesGame(null)} />}
       </AnimatePresence>
     </div>
   );

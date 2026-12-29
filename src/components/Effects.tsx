@@ -25,9 +25,11 @@ function trackLighting() {
     active.style.setProperty('--lamp-y', ((y - rect.top) / rect.height - 0.5) * 52 + '%');
   };
   const move = (e: PointerEvent) => {
-    const target = e.target instanceof Element ? e.target.closest<HTMLElement>(
-      '.felt-arena,.burgundy-arena,.poker-oval-felt,.gallery-felt,.apple-sheet,.ambience-menu'
+    const surface = e.target instanceof Element ? e.target.closest<HTMLElement>(
+      '.felt-arena,.burgundy-arena,.poker-oval-felt,.game-tile,.apple-sheet,.ambience-menu'
     ) : null;
+    const target = surface?.classList.contains('game-tile')
+      ? surface.querySelector<HTMLElement>('.gallery-felt') : surface;
     if (active !== target) reset();
     active = target;
     x = e.clientX;

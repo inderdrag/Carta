@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta • 234 идеи для развития</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edca87;--quiet:#b6c8c0;--line:#31453d}
+body{margin:0;background:radial-gradient(ellipse at 18% 0,#17382e,transparent 58rem),#0b1713;color:#f6f3eb;font:16px/1.53 "Segoe UI",sans-serif}
+main{width:min(1160px,93%);margin:auto;padding:40px 0 90px}
+header{margin-bottom:26px}
+header b,small{font-size:.77rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.15}
+h1{font-size:clamp(2rem,4vw,3.8rem);margin:.36em 0}
+h2{font-size:1.7rem;margin:1.4em 0 .45em}
+header p{max-width:820px;color:var(--quiet);margin:.5rem 0}
+input,select,button{font:inherit;border:1px solid #475e54;color:inherit;background:#162d25;border-radius:10px;padding:.56em .85em;min-width:0}
+input{flex:2 1 200px}select{max-width:100%;flex:1}
+button,select{cursor:pointer}button:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{color:#10241b;background:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#tools{position:sticky;top:0;background:#0d1d18f7;box-shadow:0 12px 30px #0003;border:1px solid var(--line);border-radius:16px;padding:14px;z-index:1}
+.filters,.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modes{margin-top:12px;font-size:.88rem}
+#count{margin-left:auto;color:var(--quiet);font-variant-numeric:tabular-nums}
+article{display:flex;gap:15px;align-items:baseline;padding:17px 4px;border-top:1px solid var(--line)}
+.num{font:14px Consolas,monospace;color:var(--gold)}
+p{margin:0}
+article p{flex:1;max-width:830px}
+aside{margin-left:auto;min-width:128px;text-align:right;font-size:.8rem;color:var(--quiet)}
+aside b{display:block;color:var(--gold);font-weight:500}
+.star{align-self:center;background:transparent;padding:.1em .45em;font-size:1.2rem;color:var(--gold)}
+#empty,footer{margin-top:26px;color:var(--quiet)}
+#note{color:var(--gold)}
+[hidden]{display:none}
+@media(max-width:800px){#tools{position:static}article{display:grid;grid-template-columns:2em 1fr auto;gap:6px 12px}aside{grid-column:2;grid-row:2;text-align:left}aside b{display:inline;margin-right:8px}.star{grid-row:1;grid-column:3}select{flex:1 1 190px}main{padding-top:24px}#count{width:100%}}
+@media print{body{color:black;background:white;font-size:11pt}#tools,.star,footer{display:none}header p,.num,aside b,aside,header b{color:#333}article{break-inside:avoid;padding:8px 0}h2{break-after:avoid}}
+</style>
+<main>
+<header>
+<b>♠ &nbsp; Carta &nbsp; / &nbsp; Каталог предложений</b>
+<h1>234 идеи для развития Carta</h1>
+<p>Начните с подборки «Первые 15» или найдите любимую игру. Звёздочкой можно собрать свой список и скачать его текстовым файлом. При печати останутся только видимые идеи.</p>
+<p>Масштаб работы оценён предварительно. Точечная правка касается одного элемента, средняя задача меняет целый сценарий, крупная требует новой системы или переработки игровых правил.</p>
+</header>
+<div id="tools">
+<div class="filters">
+<input id="search" type="search" aria-label="Поиск идей" placeholder="Например, свет, стук или подсказки">
+<select id="topic" aria-label="Тема"><option value="">Все темы</option><option>Свет и тени</option><option>Материалы и глубина</option><option>Движение и физика</option><option>Камера и кульминации</option><option>Залы и атмосфера</option><option>Звук и тактильность</option><option>Лобби и навигация</option><option>Окна и управление</option><option>Обучение</option><option>Соперники и сложность</option><option>Повторы и статистика</option><option>Режимы игры</option><option>Турниры и клуб</option><option>Игра с друзьями</option><option>Профиль и коллекции</option><option>Доступность</option><option>Надёжность и скорость</option><option>Новые игры</option><option>Русская классика по играм</option><option>Пять игр за столом</option><option>Игры на взятки</option><option>Четыре пасьянса</option><option>Сброс и комбинации</option></select>
+<select id="size" aria-label="Масштаб"><option value="">Любой масштаб</option><option value="1">Точечная правка</option><option value="2">Средняя задача</option><option value="3">Крупная задача</option></select>
+</div>
+<div class="modes">
+<button id="first" aria-pressed="false">Первые 15</button>
+<button id="chosen" aria-pressed="false">Избранное</button>
+<button id="exportList">Скачать избранное</button>
+<button id="reset">Сбросить фильтры</button>
+<span id="count" aria-live="polite"></span>
+</div>
+<div id="note" role="status"></div>
+</div>
+<div id="catalog">
+<section><h2>Свет и тени</h2>
+<article data-size="2" data-id="1" data-pick><span class="num">001</span><p>Привязать тень к высоте карты. У сукна оставить тонкий тёмный край, при подъёме расширять полутень в сторону от лампы.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 1">☆</button></article>
+<article data-size="2" data-id="2"><span class="num">002</span><p>Поставить второй холодный источник света за дальним бортом, чтобы отделить силуэты стопок от фона.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 2">☆</button></article>
+<article data-size="2" data-id="3"><span class="num">003</span><p>На тёмных столах подсвечивать светлой бумагой соседние фишки и края древесины.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 3">☆</button></article>
+<article data-size="1" data-id="4"><span class="num">004</span><p>Дать игроку менять температуру лампы от тёплого янтарного до нейтрального белого.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 4">☆</button></article>
+<article data-size="2" data-id="5"><span class="num">005</span><p>Считать общую тень веера как единый силуэт, чтобы между соседними картами не появлялись чёрные провалы.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 5">☆</button></article>
+<article data-size="2" data-id="6"><span class="num">006</span><p>При пересечении карт на секунду переносить тень верхней карты с сукна на нижнюю карту.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 6">☆</button></article>
+<article data-size="2" data-id="7"><span class="num">007</span><p>Создать рисунок света от окна, который медленно перемещается по краю стола в течение партии.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 7">☆</button></article>
+<article data-size="1" data-id="8"><span class="num">008</span><p>Разделить настройки яркости сукна и карт, сохранив читаемость чёрных мастей на тусклом мониторе.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 8">☆</button></article>
+<article data-size="2" data-id="9"><span class="num">009</span><p>При выборе карты для отбоя подсвечивать только ту пару на столе, к которой она подходит.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 9">☆</button></article>
+<article data-size="2" data-id="10"><span class="num">010</span><p>Сохранять отдельные настройки света для изумрудного, бордового, синего и графитового залов.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 10">☆</button></article>
+</section>
+<section><h2>Материалы и глубина</h2>
+<article data-size="2" data-id="11" data-pick><span class="num">011</span><p>Сделать видимым торец колоды, который плавно истончается с каждой взятой картой вплоть до последней.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 11">☆</button></article>
+<article data-size="2" data-id="12"><span class="num">012</span><p>Добавить направленный ворс сукна. После движения стопки на пару секунд остаётся слабая полоса другого оттенка.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 12">☆</button></article>
+<article data-size="2" data-id="13"><span class="num">013</span><p>Подготовить карту шероховатости дерева, чтобы лак бликовал вдоль волокон и затихал в порах.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 13">☆</button></article>
+<article data-size="1" data-id="14"><span class="num">014</span><p>Добавить тонкую строчку на кожаный борт с разным шагом на прямых участках и закруглениях.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 14">☆</button></article>
+<article data-size="2" data-id="15"><span class="num">015</span><p>Отражать настольную лампу дугой на металлическом ободке фишки при вращении.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 15">☆</button></article>
+<article data-size="2" data-id="16"><span class="num">016</span><p>Дать разным номиналам фишек разные насечки на боковине, различимые в стопке сбоку.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 16">☆</button></article>
+<article data-size="1" data-id="17"><span class="num">017</span><p>Добавить тиснёную монограмму Carta в сукно возле дилера, заметную только под косым светом.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 17">☆</button></article>
+<article data-size="2" data-id="18"><span class="num">018</span><p>Приподнимать край верхней карты отбоя, чтобы показать толщину бумаги и беспорядок стопки.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 18">☆</button></article>
+<article data-size="2" data-id="19"><span class="num">019</span><p>Затемнять места соприкосновения фишек, сохраняя светлую полоску между соседними номиналами.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 19">☆</button></article>
+<article data-size="3" data-id="20"><span class="num">020</span><p>Сделать небольшую тестовую 3D-сцену с одной колодой и сравнить её с текущей графикой на встроенной видеокарте.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 20">☆</button></article>
+</section>
+<section><h2>Движение и физика</h2>
+<article data-size="2" data-id="21" data-pick><span class="num">021</span><p>При перетаскивании держать карту точно за выбранную точку. У захваченного угла поворот заметнее, чем у центра.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 21">☆</button></article>
+<article data-size="2" data-id="22"><span class="num">022</span><p>Перед броском показывать едва заметную тень будущей позиции и убирать её при отмене.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 22">☆</button></article>
+<article data-size="1" data-id="23"><span class="num">023</span><p>Подстраивать наклон возвращающейся карты под скорость движения, ограничив угол для быстрого рывка.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 23">☆</button></article>
+<article data-size="2" data-id="24"><span class="num">024</span><p>Реализовать физическое разведение соседних карт в руке, когда игрок вставляет карту между ними.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 24">☆</button></article>
+<article data-size="2" data-id="25"><span class="num">025</span><p>Для стопки из трёх и более карт добавить запаздывание верхних слоёв на повороте.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 25">☆</button></article>
+<article data-size="2" data-id="26"><span class="num">026</span><p>Сделать два вида тасовки с разной длительностью — перебор пачек и соединение двух половин.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 26">☆</button></article>
+<article data-size="2" data-id="27"><span class="num">027</span><p>Собирать карты отбоя веером от внешних к центральным, сохраняя реальный порядок ходов.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 27">☆</button></article>
+<article data-size="2" data-id="28"><span class="num">028</span><p>Разделять стопку фишек при выплате на несколько пачек с небольшой разницей во времени приземления.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 28">☆</button></article>
+<article data-size="1" data-id="29" data-pick><span class="num">029</span><p>Добавить скорость анимаций 0,75×, 1×, 1,5× и 2× отдельно от времени размышления ботов.</p><aside><b>Первые 15</b>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 29">☆</button></article>
+<article data-size="3" data-id="30"><span class="num">030</span><p>На сенсорном экране разрешить сдвиг группы двумя пальцами и поворот собранной пачки вокруг точки захвата.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 30">☆</button></article>
+</section>
+<section><h2>Камера и кульминации</h2>
+<article data-size="2" data-id="31" data-pick><span class="num">031</span><p>Включить короткую замедленную съёмку последней карты решающей взятки с возможностью пропуска одним нажатием.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 31">☆</button></article>
+<article data-size="2" data-id="32"><span class="num">032</span><p>При вскрытии в покере оставить в фокусе пять выигравших карт, затем по очереди показать, чьи они.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 32">☆</button></article>
+<article data-size="2" data-id="33"><span class="num">033</span><p>При объявлении марьяжа провести золотую линию между королём и дамой, затем перенести цвет к знаку козыря.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 33">☆</button></article>
+<article data-size="2" data-id="34"><span class="num">034</span><p>В «Червах» при сборе Луны на мгновение выстроить 13 червей полукругом вокруг дамы пик.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 34">☆</button></article>
+<article data-size="2" data-id="35"><span class="num">035</span><p>После победы в пасьянсе свернуть четыре дома в одну колоду и перевязать её виртуальной лентой.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 35">☆</button></article>
+<article data-size="1" data-id="36"><span class="num">036</span><p>Для ничьей сделать симметричный разъезд стопок без победного сияния.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 36">☆</button></article>
+<article data-size="2" data-id="37"><span class="num">037</span><p>При новом личном рекорде на мгновение показывать прошлый результат рядом с текущим.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 37">☆</button></article>
+<article data-size="2" data-id="38"><span class="num">038</span><p>Ввести ракурс со стороны игрока с небольшой перспективой и автоматической компенсацией размера дальних карт.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 38">☆</button></article>
+<article data-size="1" data-id="39"><span class="num">039</span><p>Добавить переключатель «Только важные моменты», чтобы редкие эффекты не повторялись после каждой взятки.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 39">☆</button></article>
+<article data-size="3" data-id="40"><span class="num">040</span><p>Собирать после матча короткую нарезку из трёх ключевых ходов на основе журнала партии.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 40">☆</button></article>
+</section>
+<section><h2>Залы и атмосфера</h2>
+<article data-size="2" data-id="41"><span class="num">041</span><p>Связать каминный фон с отражением огня на деревянном борту, оставив центр стола равномерно освещённым.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 41">☆</button></article>
+<article data-size="2" data-id="42"><span class="num">042</span><p>Добавить для дождливого вечера отражение медленно движущихся капель на свободном участке борта.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 42">☆</button></article>
+<article data-size="2" data-id="43"><span class="num">043</span><p>Создать утренний зал с рассеянным дневным светом и почти незаметным движением тени от жалюзи.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 43">☆</button></article>
+<article data-size="2" data-id="44"><span class="num">044</span><p>Сделать зал библиотеки с тёплыми настольными лампами и расфокусированными корешками книг по краям.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 44">☆</button></article>
+<article data-size="2" data-id="45"><span class="num">045</span><p>Оформить стол в вагоне-ресторане с редкими отблесками проезжающих фонарей за окном.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 45">☆</button></article>
+<article data-size="2" data-id="46"><span class="num">046</span><p>Предложить зимний зал с холодным светом окна с одной стороны и тёплой лампой с другой.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 46">☆</button></article>
+<article data-size="1" data-id="47"><span class="num">047</span><p>Добавить предварительный просмотр зала прямо на текущем раскладе до сохранения настроек.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 47">☆</button></article>
+<article data-size="1" data-id="48"><span class="num">048</span><p>Сохранять любимую пару «зал и фоновые звуки» для каждой игры.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 48">☆</button></article>
+<article data-size="2" data-id="49"><span class="num">049</span><p>Дать вручную выбирать источник света на схеме стола и видеть, как меняются тени по краям.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 49">☆</button></article>
+<article data-size="1" data-id="50"><span class="num">050</span><p>Предусмотреть спокойный студийный фон без декора для длинных партий и записи видео.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 50">☆</button></article>
+</section>
+<section><h2>Звук и тактильность</h2>
+<article data-size="2" data-id="51"><span class="num">051</span><p>Развести звуки по стереопанораме в зависимости от позиции раздающего и получателя карты.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 51">☆</button></article>
+<article data-size="2" data-id="52"><span class="num">052</span><p>Для удара картой о сукно менять громкость и тембр в зависимости от скорости отпускания.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 52">☆</button></article>
+<article data-size="1" data-id="53"><span class="num">053</span><p>Добавить отдельные ползунки для карт, фишек, интерфейса и голоса.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 53">☆</button></article>
+<article data-size="2" data-id="54"><span class="num">054</span><p>Записывать для каждого действия несколько коротких вариантов звука и чередовать их без немедленного повтора.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 54">☆</button></article>
+<article data-size="1" data-id="55"><span class="num">055</span><p>При сворачивании окна приглушать атмосферу, возвращая её постепенно после разворачивания.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 55">☆</button></article>
+<article data-size="2" data-id="56"><span class="num">056</span><p>Связать длину шелеста с числом карт в перемещаемой группе пасьянса.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 56">☆</button></article>
+<article data-size="1" data-id="57"><span class="num">057</span><p>Ввести ночной режим с более тихими пиковыми звуками и отчётливыми сигналами хода.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 57">☆</button></article>
+<article data-size="2" data-id="58"><span class="num">058</span><p>Для игровых контроллеров настроить разные импульсы при выборе, отмене и укладке карты.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 58">☆</button></article>
+<article data-size="1" data-id="59"><span class="num">059</span><p>Разрешить прослушивать отдельный эффект в настройках без запуска тестовой партии.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 59">☆</button></article>
+<article data-size="2" data-id="60"><span class="num">060</span><p>Добавить короткое голосовое объявление активной масти и текущего счёта по горячей клавише.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 60">☆</button></article>
+</section>
+<section><h2>Лобби и навигация</h2>
+<article data-size="1" data-id="61" data-pick><span class="num">061</span><p>Добавить избранные игры с закреплением в начале лобби и ручной сортировкой.</p><aside><b>Первые 15</b>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 61">☆</button></article>
+<article data-size="1" data-id="62"><span class="num">062</span><p>После выхода со стола восстанавливать прокрутку каталога и фокус на последней игре.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 62">☆</button></article>
+<article data-size="1" data-id="63"><span class="num">063</span><p>Искать по прозвищам и вариантам названий, например «дурак», «косынка», «солитер», «21», «сто одно».</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 63">☆</button></article>
+<article data-size="2" data-id="64" data-pick><span class="num">064</span><p>На обложке каждой игры показывать миниатюрный характерный ход с текущими рисунками карт, например перевод или сбор ряда.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 64">☆</button></article>
+<article data-size="1" data-id="65"><span class="num">065</span><p>Показывать фильтр по числу участников с разделением одиночных раскладов и дуэлей.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 65">☆</button></article>
+<article data-size="1" data-id="66"><span class="num">066</span><p>Добавить выбор по свободному времени на основе медианной длительности собственных завершённых партий.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 66">☆</button></article>
+<article data-size="1" data-id="67"><span class="num">067</span><p>По кнопке «Удиви меня» предлагать игру из ещё не опробованных, без автоматического начала раздачи.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 67">☆</button></article>
+<article data-size="2" data-id="68"><span class="num">068</span><p>Собирать короткий список недавно открытых игр с последним результатом и ссылкой на разбор.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 68">☆</button></article>
+<article data-size="1" data-id="69"><span class="num">069</span><p>Добавить компактный список вместо больших плиток для маленьких окон и навигации с клавиатуры.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 69">☆</button></article>
+<article data-size="2" data-id="70"><span class="num">070</span><p>Сделать палитру команд по Ctrl+K для перехода к игре, правилам, колоде или нужному разделу настроек.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 70">☆</button></article>
+</section>
+<section><h2>Окна и управление</h2>
+<article data-size="1" data-id="71"><span class="num">071</span><p>При наведении на неактивную кнопку показывать конкретное условие, которое разрешит её нажать.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 71">☆</button></article>
+<article data-size="2" data-id="72" data-pick><span class="num">072</span><p>Дать закрепить правила сбоку стола и читать нужный раздел, одновременно видя текущие карты.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 72">☆</button></article>
+<article data-size="1" data-id="73"><span class="num">073</span><p>Возвращать клавиатурный фокус туда, откуда открыли окно, даже после прокрутки списка.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 73">☆</button></article>
+<article data-size="2" data-id="74"><span class="num">074</span><p>Перенести сообщения о последних действиях в раскрывающуюся ленту, чтобы успевать читать ходы ботов.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 74">☆</button></article>
+<article data-size="1" data-id="75"><span class="num">075</span><p>Добавить предупреждение перед выходом из незаконченной партии с пояснением последствий.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 75">☆</button></article>
+<article data-size="1" data-id="76"><span class="num">076</span><p>Выделять основное действие хода одной клавишей и показывать её обозначение рядом с кнопкой.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 76">☆</button></article>
+<article data-size="2" data-id="77"><span class="num">077</span><p>Разрешить пользователю менять расположение кнопок слева и справа от руки.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 77">☆</button></article>
+<article data-size="2" data-id="78"><span class="num">078</span><p>Сделать единый экран настроек с разделами «Стол», «Управление», «Звук» и «Доступность».</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 78">☆</button></article>
+<article data-size="1" data-id="79"><span class="num">079</span><p>На экране результата показывать «Реванш» с сохранением варианта игры и выбранных опций.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 79">☆</button></article>
+<article data-size="1" data-id="80"><span class="num">080</span><p>Добавить подсказку о полноэкранном режиме F11 в меню окна и на первом запуске.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 80">☆</button></article>
+</section>
+<section><h2>Обучение</h2>
+<article data-size="2" data-id="81" data-pick><span class="num">081</span><p>Сделать учебную раздачу с подготовленным порядком карт и тремя самостоятельными решениями без списания фишек.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 81">☆</button></article>
+<article data-size="2" data-id="82" data-pick><span class="num">082</span><p>По запросу «Почему нельзя?» подсветить нарушенное условие именно в текущей позиции и открыть нужный пункт правил.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 82">☆</button></article>
+<article data-size="2" data-id="83"><span class="num">083</span><p>Добавить словарь терминов с маленькими раскладами для понятий «ренонс», «кикер», «марьяж» и «балласт».</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 83">☆</button></article>
+<article data-size="1" data-id="84"><span class="num">084</span><p>Показывать перед первой игрой короткую памятку о цели, доступных действиях и завершении партии.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 84">☆</button></article>
+<article data-size="2" data-id="85"><span class="num">085</span><p>Добавить ежедневную задачу на распознавание ошибки в чужом ходе с разбором после ответа.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 85">☆</button></article>
+<article data-size="1" data-id="86"><span class="num">086</span><p>В справочнике отмечать прочитанные разделы и отдельно отмечать правильно решённые вопросы.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 86">☆</button></article>
+<article data-size="2" data-id="87"><span class="num">087</span><p>Собирать из неверных ответов персональный набор для повторения через несколько партий.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 87">☆</button></article>
+<article data-size="2" data-id="88"><span class="num">088</span><p>По нажатию на комбинацию в итогах показывать, какие именно карты её образуют и почему остальные исключены.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 88">☆</button></article>
+<article data-size="1" data-id="89"><span class="num">089</span><p>Сделать памятки для печати с таблицами очков и одним примером на страницу.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 89">☆</button></article>
+<article data-size="2" data-id="90"><span class="num">090</span><p>Создать режим демонстрации с паузой перед каждым новым действием и пояснением следующего шага.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 90">☆</button></article>
+</section>
+<section><h2>Соперники и сложность</h2>
+<article data-size="2" data-id="91"><span class="num">091</span><p>Развести уровни сложности по числу учитываемых прошлых ходов, чтобы разница была понятна игроку.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 91">☆</button></article>
+<article data-size="2" data-id="92"><span class="num">092</span><p>Дать персонажам устойчивые стили поведения, например экономный расход козырей или ранний сброс старших карт.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 92">☆</button></article>
+<article data-size="3" data-id="93"><span class="num">093</span><p>Проверять решения сильного бота на нескольких возможных раскладах неизвестных карт без доступа к реальной руке человека.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 93">☆</button></article>
+<article data-size="1" data-id="94"><span class="num">094</span><p>Разрешить отдельно задавать скорость ответа компьютера, включая режим без искусственной задержки.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 94">☆</button></article>
+<article data-size="2" data-id="95"><span class="num">095</span><p>Отображать после партии два хода, на которых соперник изменил план, и причину изменения.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 95">☆</button></article>
+<article data-size="2" data-id="96"><span class="num">096</span><p>Добавить тренировочного соперника, который намеренно создаёт ситуации на выбранное правило.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 96">☆</button></article>
+<article data-size="2" data-id="97"><span class="num">097</span><p>Настроить смешанную силу ботов за одним столом и показывать уровень каждого до начала партии.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 97">☆</button></article>
+<article data-size="1" data-id="98"><span class="num">098</span><p>Предусмотреть возможность отключить реплики и реакции отдельно от портретов.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 98">☆</button></article>
+<article data-size="2" data-id="99"><span class="num">099</span><p>Для реванша разрешить замену одного из соперников без смены других настроек.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 99">☆</button></article>
+<article data-size="3" data-id="100"><span class="num">100</span><p>Создать тестовую лигу ИИ, где новые версии тактики играют одинаковые раздачи с разных мест за столом.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 100">☆</button></article>
+</section>
+<section><h2>Повторы и статистика</h2>
+<article data-size="3" data-id="101" data-pick><span class="num">101</span><p>Записывать последовательность действий и воспроизводить партию с паузой, перемоткой и переходом к конкретной взятке.</p><aside><b>Первые 15</b>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 101">☆</button></article>
+<article data-size="2" data-id="102"><span class="num">102</span><p>На повторе скрывать руки соперников до момента, когда они действительно открылись, с отдельным режимом полного обзора.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 102">☆</button></article>
+<article data-size="2" data-id="103"><span class="num">103</span><p>Помечать спорную позицию закладкой во время игры и возвращаться к ней после завершения.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 103">☆</button></article>
+<article data-size="3" data-id="104"><span class="num">104</span><p>Разрешить разыграть альтернативный ход в копии завершённой партии без изменения результата профиля.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 104">☆</button></article>
+<article data-size="1" data-id="105"><span class="num">105</span><p>Вести статистику по каждой игре отдельно, разделяя обучение, обычные партии и турниры.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 105">☆</button></article>
+<article data-size="2" data-id="106"><span class="num">106</span><p>Строить график набранных очков по конам с отмеченными марьяжами и сорванными контрактами.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 106">☆</button></article>
+<article data-size="1" data-id="107"><span class="num">107</span><p>Показывать на экране итога длительность партии, число ходов и собственный лучший результат в этом режиме.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 107">☆</button></article>
+<article data-size="2" data-id="108"><span class="num">108</span><p>Сравнивать только сопоставимые расклады пасьянса с одинаковым количеством мастей и способом сдачи.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 108">☆</button></article>
+<article data-size="2" data-id="109"><span class="num">109</span><p>Хранить журнал соперничества с конкретным персонажем, включая последние пять встреч.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 109">☆</button></article>
+<article data-size="1" data-id="110"><span class="num">110</span><p>Экспортировать личные результаты за выбранный период в CSV для самостоятельного анализа.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 110">☆</button></article>
+</section>
+<section><h2>Режимы игры</h2>
+<article data-size="2" data-id="111" data-pick><span class="num">111</span><p>Ввести единый тренировочный режим во всех играх, где можно пробовать действия без участия кошелька.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 111">☆</button></article>
+<article data-size="2" data-id="112"><span class="num">112</span><p>Добавить короткий матч до двух побед с чередованием первого хода.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 112">☆</button></article>
+<article data-size="2" data-id="113"><span class="num">113</span><p>Сделать режим «Зеркало», в котором вторая партия начинается с карт соперника из первой.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 113">☆</button></article>
+<article data-size="2" data-id="114"><span class="num">114</span><p>Ввести задачи на один ход с фиксированными позициями и несколькими допустимыми решениями.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 114">☆</button></article>
+<article data-size="3" data-id="115"><span class="num">115</span><p>Предложить кампанию из встреч в разных залах с постепенным знакомством с новыми механиками.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 115">☆</button></article>
+<article data-size="2" data-id="116"><span class="num">116</span><p>Собрать короткое многоборье из одной игры на взятки, одного пасьянса и одной дуэли.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 116">☆</button></article>
+<article data-size="1" data-id="117"><span class="num">117</span><p>Сделать режим без таймера и рекордов для спокойного вечернего расклада.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 117">☆</button></article>
+<article data-size="2" data-id="118"><span class="num">118</span><p>Предложить партию с одинаковой стартовой раздачей для сравнения решений разных игроков.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 118">☆</button></article>
+<article data-size="2" data-id="119"><span class="num">119</span><p>Добавить редактор учебных позиций, проверяющий повторы карт и допустимость состава колоды.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 119">☆</button></article>
+<article data-size="2" data-id="120"><span class="num">120</span><p>Поддержать наборы домашних правил с названием, списком отличий и возвращением к стандартным настройкам.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 120">☆</button></article>
+</section>
+<section><h2>Турниры и клуб</h2>
+<article data-size="2" data-id="121"><span class="num">121</span><p>Перед началом кубка показывать формат, число раундов и примерную длительность на одном экране.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 121">☆</button></article>
+<article data-size="2" data-id="122"><span class="num">122</span><p>Сохранять турнир между раундами и возвращать игрока к ближайшему незавершённому матчу.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 122">☆</button></article>
+<article data-size="3" data-id="123"><span class="num">123</span><p>Добавить швейцарскую систему с соперниками, близкими по результатам предыдущих раундов.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 123">☆</button></article>
+<article data-size="2" data-id="124"><span class="num">124</span><p>Организовать круговой турнир на четыре места, чтобы каждый сыграл с каждым.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 124">☆</button></article>
+<article data-size="2" data-id="125"><span class="num">125</span><p>Ввести клубный зачёт по нескольким играм с нормированием очков по дисциплинам.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 125">☆</button></article>
+<article data-size="1" data-id="126"><span class="num">126</span><p>Показывать путь победителя по сетке после финала с результатами каждого матча.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 126">☆</button></article>
+<article data-size="2" data-id="127"><span class="num">127</span><p>Дать выбрать дисциплины собственного кубка и сохранить их в виде шаблона.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 127">☆</button></article>
+<article data-size="2" data-id="128"><span class="num">128</span><p>Проводить отборочный раунд из трёх одинаковых задач для всех участников.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 128">☆</button></article>
+<article data-size="1" data-id="129"><span class="num">129</span><p>Для турниров с ботами добавить мгновенный пропуск матчей, в которых игрок не участвует.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 129">☆</button></article>
+<article data-size="2" data-id="130"><span class="num">130</span><p>Сделать архив сезонов с итоговой таблицей, победителем и лучшим личным матчем.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 130">☆</button></article>
+</section>
+<section><h2>Игра с друзьями</h2>
+<article data-size="2" data-id="131"><span class="num">131</span><p>Добавить локальный режим по очереди на одном компьютере с закрытой ширмой между передачами устройства.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 131">☆</button></article>
+<article data-size="3" data-id="132"><span class="num">132</span><p>Сделать комнату в локальной сети для двух участников с поиском по коду.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 132">☆</button></article>
+<article data-size="3" data-id="133"><span class="num">133</span><p>Добавить приватные комнаты по приглашению с подтверждением состава и правил перед стартом.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 133">☆</button></article>
+<article data-size="2" data-id="134"><span class="num">134</span><p>Реализовать режим наблюдателя с видимым столом и скрытыми личными картами.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 134">☆</button></article>
+<article data-size="3" data-id="135"><span class="num">135</span><p>При разрыве связи сохранять место за игроком и восстанавливать партию с подтверждённого хода.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 135">☆</button></article>
+<article data-size="2" data-id="136"><span class="num">136</span><p>Для неспешной игры разрешить асинхронный ход с уведомлением только по желанию пользователя.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 136">☆</button></article>
+<article data-size="2" data-id="137"><span class="num">137</span><p>Ввести набор коротких жестов «Хороший ход», «Минуту» и «Реванш» с возможностью отключения.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 137">☆</button></article>
+<article data-size="2" data-id="138"><span class="num">138</span><p>Добавить совместный разбор завершённой раздачи с указкой, видимой обоим игрокам.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 138">☆</button></article>
+<article data-size="2" data-id="139"><span class="num">139</span><p>Делить роли в кооперативном пасьянсе, где один участник выбирает колонку, а другой ищет ход.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 139">☆</button></article>
+<article data-size="3" data-id="140"><span class="num">140</span><p>Для сетевой игры проверять законность ходов на сервере и передавать каждому только доступные ему карты.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 140">☆</button></article>
+</section>
+<section><h2>Профиль и коллекции</h2>
+<article data-size="2" data-id="141"><span class="num">141</span><p>Разрешить нескольким людям пользоваться отдельными локальными профилями на одном компьютере.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 141">☆</button></article>
+<article data-size="1" data-id="142"><span class="num">142</span><p>Отделить игровой баланс от оформления и предлагать скрыть все обозначения валюты.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 142">☆</button></article>
+<article data-size="2" data-id="143"><span class="num">143</span><p>Сделать витрину любимых рубашек с предварительным просмотром при четырёх типах освещения.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 143">☆</button></article>
+<article data-size="2" data-id="144"><span class="num">144</span><p>Добавить коллекционные футляры для уже существующих колод, оставив лица карт неизменными.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 144">☆</button></article>
+<article data-size="1" data-id="145"><span class="num">145</span><p>Показывать для каждого достижения условие, текущий прогресс и пример выполнения.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 145">☆</button></article>
+<article data-size="2" data-id="146"><span class="num">146</span><p>Выдавать памятную гравировку на борту за освоение всех игр одного раздела.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 146">☆</button></article>
+<article data-size="2" data-id="147"><span class="num">147</span><p>Разрешить собрать собственный комплект из сукна, рубашки, фишек и световой схемы.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 147">☆</button></article>
+<article data-size="1" data-id="148"><span class="num">148</span><p>Добавить гостевой профиль для демонстрации игры без изменения основной статистики.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 148">☆</button></article>
+<article data-size="1" data-id="149"><span class="num">149</span><p>Вести историю разблокированных предметов с датой и причиной получения.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 149">☆</button></article>
+<article data-size="2" data-id="150"><span class="num">150</span><p>Сделать личный альбом памятных раскладов с короткими заметками и приватным хранением.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 150">☆</button></article>
+</section>
+<section><h2>Доступность</h2>
+<article data-size="1" data-id="151" data-pick><span class="num">151</span><p>Разрешить увеличивать номиналы и значки мастей отдельно от размеров карт, сохранив рисунки фигур.</p><aside><b>Первые 15</b>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 151">☆</button></article>
+<article data-size="2" data-id="152"><span class="num">152</span><p>Реализовать полноценное управление рукой с клавиатуры — стрелки для выбора, Enter для хода, Escape для отмены.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 152">☆</button></article>
+<article data-size="2" data-id="153"><span class="num">153</span><p>Добавить контрастные маркеры доступного хода разной формы, чтобы цвет не был единственной подсказкой.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 153">☆</button></article>
+<article data-size="1" data-id="154"><span class="num">154</span><p>Ввести независимый масштаб текста правил и игровых подсказок до 150%.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 154">☆</button></article>
+<article data-size="1" data-id="155"><span class="num">155</span><p>Позволить выключать вспышки, пыль и движения камеры раздельно.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 155">☆</button></article>
+<article data-size="2" data-id="156"><span class="num">156</span><p>Для экранного диктора озвучивать доступные карты в порядке руки и не читать лицо закрытой карты.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 156">☆</button></article>
+<article data-size="2" data-id="157"><span class="num">157</span><p>Дать выбрать жесты мыши или последовательные щелчки во всех режимах с перетаскиванием.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 157">☆</button></article>
+<article data-size="1" data-id="158"><span class="num">158</span><p>Увеличить область нажатия у маленьких значков без увеличения самой пиктограммы.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 158">☆</button></article>
+<article data-size="2" data-id="159"><span class="num">159</span><p>Добавить режим высокой контрастности с проверкой текстов в светлой и тёмной темах.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 159">☆</button></article>
+<article data-size="1" data-id="160"><span class="num">160</span><p>Предусмотреть длительное удержание для увеличенного просмотра карты, не выполняя ход.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 160">☆</button></article>
+</section>
+<section><h2>Надёжность и скорость</h2>
+<article data-size="3" data-id="161" data-pick><span class="num">161</span><p>Сохранять расклад после каждого подтверждённого хода и безопасно продолжать после закрытия приложения.</p><aside><b>Первые 15</b>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 161">☆</button></article>
+<article data-size="2" data-id="162"><span class="num">162</span><p>Проверять восстановление старых сохранений после изменения структуры профиля и хранить резервную копию перед обновлением.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 162">☆</button></article>
+<article data-size="2" data-id="163" data-pick><span class="num">163</span><p>После каждого тестового хода проверять, что ни одна карта не потерялась и не появилась одновременно в двух местах.</p><aside><b>Первые 15</b>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 163">☆</button></article>
+<article data-size="2" data-id="164"><span class="num">164</span><p>Добавить проверку случайных серий ходов на зависания ИИ и ситуации, когда ни один игрок не может действовать.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 164">☆</button></article>
+<article data-size="1" data-id="165"><span class="num">165</span><p>Проверять крайние размеры окон в автоматических снимках, включая 960 × 640 и масштаб Windows 150%.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 165">☆</button></article>
+<article data-size="2" data-id="166"><span class="num">166</span><p>Загружать только выбранную группу игр при первом входе и незаметно подготавливать остальные в простое.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 166">☆</button></article>
+<article data-size="1" data-id="167"><span class="num">167</span><p>Включить используемые шрифты в локальную сборку, чтобы интерфейс одинаково выглядел без интернета.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 167">☆</button></article>
+<article data-size="2" data-id="168"><span class="num">168</span><p>Добавить локальный отчёт о плавности с временем кадров во время раздачи и рекомендацией по качеству.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 168">☆</button></article>
+<article data-size="1" data-id="169"><span class="num">169</span><p>Автоматически приостанавливать декоративные анимации в свёрнутом окне.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 169">☆</button></article>
+<article data-size="2" data-id="170"><span class="num">170</span><p>Перед публикацией запускать проверку самодостаточного EXE в пустой папке без соседней сборки dist.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 170">☆</button></article>
+</section>
+<section><h2>Новые игры</h2>
+<article data-size="2" data-id="171"><span class="num">171</span><p>Добавить «Девятку» с четырьмя горизонтальными рядами, которые растут от девяток в обе стороны.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 171">☆</button></article>
+<article data-size="2" data-id="172"><span class="num">172</span><p>Сделать «Восьмёрки» с выбором масти и объяснением отличий от «Сто одно».</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 172">☆</button></article>
+<article data-size="2" data-id="173"><span class="num">173</span><p>Реализовать «Семёрки» с настраиваемым правилом обязательного хода и пропуска.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 173">☆</button></article>
+<article data-size="3" data-id="174"><span class="num">174</span><p>Добавить преферанс с учебной пулей, расшифровкой вистования и пошаговым подсчётом.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 174">☆</button></article>
+<article data-size="3" data-id="175"><span class="num">175</span><p>Предложить белот с партнёром-ботом и наглядным сравнением ценности козырных и обычных карт.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 175">☆</button></article>
+<article data-size="2" data-id="176"><span class="num">176</span><p>Добавить пасьянс «Три вершины» с чередованием соседних рангов на одной карте сброса.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 176">☆</button></article>
+<article data-size="2" data-id="177"><span class="num">177</span><p>Сделать пасьянс «Гольф» на семь колонок с выбором перехода между королём и тузом.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 177">☆</button></article>
+<article data-size="2" data-id="178"><span class="num">178</span><p>Реализовать «Юкон» с перемещением неупорядоченных групп и отдельным уроком после «Косынки».</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 178">☆</button></article>
+<article data-size="3" data-id="179"><span class="num">179</span><p>Добавить «Криббедж» с деревянной доской и движущимися колышками для подсчёта очков.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 179">☆</button></article>
+<article data-size="2" data-id="180"><span class="num">180</span><p>Предложить режим тренировки памяти «Найди пару» с текущими рубашками, сетками разного размера и счётчиком попыток.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 180">☆</button></article>
+</section>
+<section><h2>Русская классика по играм</h2>
+<article data-size="3" data-id="181"><span class="num">181</span><p>Подкидной дурак. Добавить стол на троих и четверых с видимым порядком подкидывания.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 181">☆</button></article>
+<article data-size="1" data-id="182"><span class="num">182</span><p>Подкидной дурак. Рядом с отбоем показывать доступные для подкидывания ранги текущего захода.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 182">☆</button></article>
+<article data-size="2" data-id="183"><span class="num">183</span><p>Подкидной дурак. В тренировке подсвечивать, сколько козырей ещё не вышло из игры, по открытой истории ходов.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 183">☆</button></article>
+<article data-size="2" data-id="184"><span class="num">184</span><p>Переводной дурак. Ввести вариант «проездной», где показ козыря того же ранга переводит атаку без сброса.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 184">☆</button></article>
+<article data-size="1" data-id="185"><span class="num">185</span><p>Переводной дурак. Перед переводом показывать количество будущих атакующих карт и число карт у защитника.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 185">☆</button></article>
+<article data-size="2" data-id="186"><span class="num">186</span><p>Переводной дурак. Проигрывать краткую схему смены направления, если переводов подряд было несколько.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 186">☆</button></article>
+<article data-size="1" data-id="187"><span class="num">187</span><p>Пьяница. Показать численный перевес в виде двух меняющих длину полосок под стопками.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 187">☆</button></article>
+<article data-size="2" data-id="188"><span class="num">188</span><p>Пьяница. Добавить автоматический розыгрыш с остановкой при споре и ручным продолжением.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 188">☆</button></article>
+<article data-size="2" data-id="189"><span class="num">189</span><p>Пьяница. Разрешить ограничить партию числом сравнений и показать итог по количеству карт.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 189">☆</button></article>
+<article data-size="1" data-id="190"><span class="num">190</span><p>Сундучки. Разместить девять пустых мест для четвёрок и заполнять их по мере закрытия рангов.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 190">☆</button></article>
+<article data-size="2" data-id="191"><span class="num">191</span><p>Сундучки. Дать игроку личный блокнот для отметок о вопросах и ответах соперника.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 191">☆</button></article>
+<article data-size="2" data-id="192"><span class="num">192</span><p>Сундучки. Добавить вариант с уточнением количества карт и конкретных мастей после угаданного ранга.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 192">☆</button></article>
+</section>
+<section><h2>Пять игр за столом</h2>
+<article data-size="1" data-id="193"><span class="num">193</span><p>Блэкджек. Выводить обе возможные суммы мягкой руки с тузом до принятия решения.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 193">☆</button></article>
+<article data-size="2" data-id="194"><span class="num">194</span><p>Блэкджек. Сделать учебный переключатель между 52 и 36 картами, пересчитывающий одну и ту же пару фигур.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 194">☆</button></article>
+<article data-size="2" data-id="195"><span class="num">195</span><p>Блэкджек. После сплита отдельно показать историю каждой руки, включая добавочную карту удвоения.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 195">☆</button></article>
+<article data-size="2" data-id="196"><span class="num">196</span><p>Холдем. В конце раздачи объяснять, какая карта решила равенство и почему шестая карта не учитывается.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 196">☆</button></article>
+<article data-size="3" data-id="197"><span class="num">197</span><p>Холдем. Добавить полноценные круги торговли с разницей ставок, повторными повышениями и побочными банками.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 197">☆</button></article>
+<article data-size="2" data-id="198"><span class="num">198</span><p>Холдем. На повторе разрешить остановиться перед ривером и перебрать возможные открытые концовки.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 198">☆</button></article>
+<article data-size="1" data-id="199"><span class="num">199</span><p>Дро-покер. Перед обменом показывать небольшой ряд из карт, которые останутся в руке.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 199">☆</button></article>
+<article data-size="2" data-id="200"><span class="num">200</span><p>Дро-покер. Добавить учебные задания «Сохрани две пары» и «Найди самый старший возможный стрит».</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 200">☆</button></article>
+<article data-size="2" data-id="201"><span class="num">201</span><p>Дро-покер. Ввести домашний вариант с ограничением обмена тремя картами.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 201">☆</button></article>
+<article data-size="1" data-id="202"><span class="num">202</span><p>Баккара. Анимировать переход суммы 17 в итог 7, визуально отбрасывая десяток.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 202">☆</button></article>
+<article data-size="2" data-id="203"><span class="num">203</span><p>Баккара. При доборе Банкира выделять соответствующую клетку в таблице правил третьей карты.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 203">☆</button></article>
+<article data-size="1" data-id="204"><span class="num">204</span><p>Баккара. Отмечать значком пару на исходных двух картах до появления третьей.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 204">☆</button></article>
+<article data-size="1" data-id="205"><span class="num">205</span><p>Больше — Меньше. Добавить линейку от двойки до туза с отмеченной текущей картой.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 205">☆</button></article>
+<article data-size="2" data-id="206"><span class="num">206</span><p>Больше — Меньше. В учебной версии отдельно тренировать сравнение рангов без банка и множителей.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 206">☆</button></article>
+<article data-size="1" data-id="207"><span class="num">207</span><p>Больше — Меньше. После ошибки показывать выбранное условие и фактически открывшиеся ранг, масть и цвет.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 207">☆</button></article>
+</section>
+<section><h2>Игры на взятки</h2>
+<article data-size="1" data-id="208"><span class="num">208</span><p>Тысяча. Показывать предварительную стоимость трёх выбранных карт перед сносом.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 208">☆</button></article>
+<article data-size="2" data-id="209"><span class="num">209</span><p>Тысяча. После каждого круга отдельно отображать очки взяток, сноса и марьяжей и остаток до контракта.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 209">☆</button></article>
+<article data-size="3" data-id="210"><span class="num">210</span><p>Тысяча. Добавить вариант с передачей по одной карте каждому сопернику вместо текущего сноса в свои взятки.</p><aside>Крупная задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 210">☆</button></article>
+<article data-size="1" data-id="211"><span class="num">211</span><p>Червы. Показывать отдельные счётчики вышедших червей и дамы пик в обучении.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 211">☆</button></article>
+<article data-size="2" data-id="212"><span class="num">212</span><p>Червы. Ввести длинный матч до 100 штрафных с чередованием направления передачи карт.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 212">☆</button></article>
+<article data-size="2" data-id="213"><span class="num">213</span><p>Червы. После первого штрафа у второго игрока объяснять, почему в этой раздаче Луна уже невозможна.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 213">☆</button></article>
+<article data-size="2" data-id="214"><span class="num">214</span><p>Пики. Добавить парную игру два на два с общим заказом и отдельным учётом Нила.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 214">☆</button></article>
+<article data-size="1" data-id="215"><span class="num">215</span><p>Пики. Сравнивать текущие взятки и заказ в виде заполненных делений с отметкой обязательного минимума.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 215">☆</button></article>
+<article data-size="2" data-id="216"><span class="num">216</span><p>Пики. Предложить вариант с запретом первого захода с козыря до первого сброса пики.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 216">☆</button></article>
+</section>
+<section><h2>Четыре пасьянса</h2>
+<article data-size="2" data-id="217"><span class="num">217</span><p>Косынка. Предложить расклады с заранее найденным решением и раскрывать по одному шагу по запросу.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 217">☆</button></article>
+<article data-size="1" data-id="218"><span class="num">218</span><p>Косынка. Отмечать полный проход колоды без полезных перемещений и предлагать пересмотреть колонки.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 218">☆</button></article>
+<article data-size="2" data-id="219"><span class="num">219</span><p>Косынка. В режиме трёх карт демонстрировать, как изменится порядок доступных карт после переноса верхней.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 219">☆</button></article>
+<article data-size="1" data-id="220"><span class="num">220</span><p>Паук. Показывать тонкую скобку вдоль одномастной последовательности, которую можно перенести вместе.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 220">☆</button></article>
+<article data-size="2" data-id="221"><span class="num">221</span><p>Паук. По удержанию подсвечивать все перестановки, открывающие хотя бы одну закрытую карту.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 221">☆</button></article>
+<article data-size="1" data-id="222"><span class="num">222</span><p>Паук. Перед новой сдачей отмечать пустые колонки, мешающие раздать ряд.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 222">☆</button></article>
+<article data-size="1" data-id="223"><span class="num">223</span><p>Свободная ячейка. Выводить точный предел переноса при наведении на каждую колонку.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 223">☆</button></article>
+<article data-size="2" data-id="224"><span class="num">224</span><p>Свободная ячейка. Раскладывать один длинный автоматический перенос на последовательность одиночных ходов.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 224">☆</button></article>
+<article data-size="2" data-id="225"><span class="num">225</span><p>Свободная ячейка. Дать каждому раскладу короткий номер для повторной игры на другом устройстве.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 225">☆</button></article>
+<article data-size="1" data-id="226"><span class="num">226</span><p>Пирамида. Показывать при выборе карты, какого значения не хватает до 13.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 226">☆</button></article>
+<article data-size="2" data-id="227"><span class="num">227</span><p>Пирамида. Давать предварительный просмотр карт, которые освободятся после снятия выбранной пары.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 227">☆</button></article>
+<article data-size="1" data-id="228"><span class="num">228</span><p>Пирамида. Отображать три прохода резерва отдельными отметками с отчётливо выделенным последним.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 228">☆</button></article>
+</section>
+<section><h2>Сброс и комбинации</h2>
+<article data-size="1" data-id="229"><span class="num">229</span><p>Сто одно. Показать заказанную масть крупным знаком поверх края сброса, сохранив видимой сыгранную даму.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 229">☆</button></article>
+<article data-size="2" data-id="230"><span class="num">230</span><p>Сто одно. Ввести длинную игру с накоплением штрафов и отдельным условием для точного попадания в 101.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 230">☆</button></article>
+<article data-size="2" data-id="231"><span class="num">231</span><p>Сто одно. При цепочке специальных карт показывать последовательность доборов и переходов хода одной строкой.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 231">☆</button></article>
+<article data-size="2" data-id="232"><span class="num">232</span><p>Джин Рамми. Разрешить вручную составлять группы и сравнивать свой вариант балласта с автоматическим.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 232">☆</button></article>
+<article data-size="1" data-id="233"><span class="num">233</span><p>Джин Рамми. В учебной партии при наведении на сброс показывать будущий балласт оставшихся десяти карт.</p><aside>Точечная правка</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 233">☆</button></article>
+<article data-size="2" data-id="234"><span class="num">234</span><p>Джин Рамми. Добавить альтернативное правило докладывания карт к группам соперника после обычного стука.</p><aside>Средняя задача</aside><button class="star" aria-pressed="false" aria-label="В избранное, идея 234">☆</button></article>
+</section>
+</div>
+<p id="empty" hidden>Подходящих идей нет. Измените запрос или сбросьте фильтры.</p>
+<footer>Все пункты — предложения для будущих версий. Избранное хранится в текущем браузере, если доступна локальная запись.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const groups=[...document.querySelectorAll('section')], rows=[...document.querySelectorAll('article')];
+const key='carta-ideas-v1';
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+const normalize=s=>s.toLowerCase().replaceAll('ё','е');
+const selected=el=>el.getAttribute('aria-pressed')==='true';
+function update(){
+  const words=normalize($('search').value.trim()).split(/\s+/);
+  let count=0;
+  for(const section of groups){
+    const topic=section.querySelector('h2').textContent;
+    let any=false;
+    for(const row of section.querySelectorAll('article')){
+      const star=row.querySelector('button'),liked=saved.has(row.dataset.id);
+      star.setAttribute('aria-pressed',String(liked));
+      star.textContent=liked?'★':'☆';
+      const text=normalize(topic+' '+row.querySelector('p').textContent+' '+row.querySelector('span').textContent);
+      row.hidden=!!(($('topic').value && $('topic').value!==topic) ||
+        ($('size').value && $('size').value!==row.dataset.size) ||
+        (selected($('first'))&&!row.hasAttribute('data-pick')) ||
+        (selected($('chosen'))&&!liked) || !words.every(w=>text.includes(w)));
+      if(!row.hidden){any=true;count++}
+    }
+    section.hidden=!any;
+  }
+  $('chosen').textContent='Избранное · '+saved.size;
+  $('count').textContent='Показано '+count+' из '+rows.length;
+  $('empty').hidden=count>0;
+}
+function filter(){update();window.scrollTo(0,0)}
+for(const id of ['search','size','topic'])$(id).oninput=filter;
+for(const id of ['chosen','first'])$(id).onclick=()=>{$(id).setAttribute('aria-pressed',String(!selected($(id))));filter()};
+$('reset').onclick=()=>{
+  for(const id of ['search','size','topic'])$(id).value='';
+  for(const id of ['chosen','first'])$(id).setAttribute('aria-pressed','false');
+  $('note').textContent='';filter();
+};
+$('catalog').onclick=e=>{
+  const btn=e.target.closest('.star');if(!btn)return;
+  const id=btn.closest('article').dataset.id;
+  if(saved.has(id))saved.delete(id);else saved.add(id);
+  $('note').textContent='';
+  try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{$('note').textContent='Избранное доступно до закрытия страницы. Скачайте список для сохранения.'}
+  update();
+};
+$('exportList').onclick=()=>{
+  const text=rows.filter(r=>saved.has(r.dataset.id)).map(r=>r.dataset.id+'. '+r.closest('section').querySelector('h2').textContent+' — '+r.querySelector('p').textContent);
+  if(!text.length){$('note').textContent='Сначала отметьте звёздочкой хотя бы одну идею.';return}
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob(['\uFEFF'+text.join('\n\n')],{type:'text/plain;charset=utf-8'}));
+  link.download='Carta-избранное.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+update();
+</script>
+</html>

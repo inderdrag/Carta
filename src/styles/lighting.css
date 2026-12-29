@@ -242,7 +242,6 @@ div:has(> .apple-sheet[aria-modal=true]) {
 }
 @keyframes rim-in { from { transform: scaleX(.05); opacity: .1; } }
 .apple-sheet:focus { outline: none; }
-.rules-sheet { max-height: 90dvh; overflow-y: auto; overflow-x: hidden; }
 .ambience-menu { overflow-x: hidden; overflow-y: auto; max-height: calc(100dvh - 65px); color: #faf6ee; }
 .effect-choice {
   display: flex; align-items: center; justify-content: space-between;

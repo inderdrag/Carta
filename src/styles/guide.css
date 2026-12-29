@@ -1,0 +1,128 @@
+.tile-play {
+  position: absolute;
+  inset: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  z-index: 3;
+}
+.game-tile { position: relative; }
+.tile-guide {
+  position: relative;
+  z-index: 4;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font: 550 .84rem var(--font-sans);
+  cursor: pointer;
+  margin-top: auto;
+  padding: .3rem .4rem;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--guide-ink);
+}
+.tile-guide:hover,.guide-top:hover { background: var(--accent-brass-soft); }
+:root { --guide-ink: #e6c88c; }
+[data-theme=ivory] { --guide-ink: #765010; }
+.guide-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: min(3vw, 32px);
+  background: var(--material-scrim);
+  backdrop-filter: blur(12px);
+  z-index: 240;
+}
+.guide {
+  width: min(960px, 94vw);
+  height: min(780px, 90dvh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  overflow: hidden;
+  color: var(--fg-primary);
+}
+.guide-head {
+  padding: 22px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.guide-head h2 { margin: 4px 0 0; font-size: clamp(1.25rem, 3vw, 1.8rem); line-height: 1.2; }
+.guide-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--guide-ink);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font: 600 .73rem var(--font-sans);
+}
+.guide-head button { padding: .55rem; }
+.guide-layout { display: grid; grid-template-columns: 252px 1fr; min-height: 0; flex: 1; }
+.guide-layout nav {
+  padding: 20px 14px;
+  background-color: #0000000c;
+  border-right: 1px solid var(--border-subtle);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.guide-layout nav button,.guide-top {
+  font: 500 .9rem/1.35 var(--font-sans);
+  display: flex;
+  align-items: baseline;
+  text-align: left;
+  cursor: pointer;
+  gap: 12px;
+  color: var(--fg-secondary);
+  padding: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 11px;
+}
+.guide-layout nav button:hover { color: var(--fg-primary); }
+.guide-layout nav button[aria-current] { color: var(--fg-primary); background: var(--accent-brass-soft); }
+.guide-layout nav span { color: var(--guide-ink); font: 500 .78rem var(--font-mono); min-width: 1.1rem; }
+.guide-text {
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 26px clamp(18px, 3vw, 40px);
+  font-size: 1rem;
+  line-height: 1.62;
+  outline-offset: -3px;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.guide-text section + section { border-top: 1px solid var(--border-subtle); padding-top: 22px; margin-top: 22px; }
+.guide-text h3 { margin: 0; font: 600 1.32rem/1.28 var(--font-display); }
+.guide-text p { margin: 10px 0 0; color: color-mix(in srgb,var(--fg-primary) 82%,var(--fg-secondary)); }
+.guide-text .guide-goal {
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent-brass);
+  background: color-mix(in srgb,var(--accent-brass-soft) 64%,transparent);
+  color: var(--fg-primary);
+  border-radius: 0 12px 12px 0;
+  font-weight: 500;
+}
+.guide-text section:nth-child(4) h3,.guide-top,.guide-feedback strong { color: var(--guide-ink); }
+.guide-options { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.guide-options button { font-size: .94rem; line-height: 1.4; border-radius: 12px; }
+.guide-options [aria-pressed=true] { border-color: var(--guide-ink); background: var(--accent-brass-soft); }
+.guide-feedback { min-height: 4.8em; }
+.guide-top { width: fit-content; margin-top: 12px; }
+@media (max-width: 760px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0,1fr); }
+  .guide-head { padding: 14px 18px; }
+  .guide-layout nav { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border-subtle); }
+  .guide-layout nav button { white-space: nowrap; padding: 10px; font-size: .83rem; }
+  .guide-text { padding: 18px; }
+}
