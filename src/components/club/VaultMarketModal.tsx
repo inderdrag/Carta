@@ -65,7 +65,7 @@ export const VaultMarketModal: React.FC<{ open: boolean; onClose: () => void }> 
             exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
-            className="apple-sheet"
+            className="apple-sheet club-dialog vault-dialog"
             role="dialog" aria-modal="true" aria-label="Сейф и рынок" tabIndex={-1}
             style={{
               width: '100%',
@@ -92,7 +92,7 @@ export const VaultMarketModal: React.FC<{ open: boolean; onClose: () => void }> 
             >
               <div>
                 <h2 className="font-display" style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600, color: '#FAF6EE' }}>
-                  Сейф и Рынок Клуба
+                  Сейф и рынок клуба
                 </h2>
                 <div style={{ fontSize: '0.8rem', color: '#A1AEA6', marginTop: 2 }}>
                   Карточный клуб Carta • Защита от тильта, события дня и закрытый аукцион

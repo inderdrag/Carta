@@ -19,12 +19,13 @@ import {
 } from '../icons/Icons';
 
 /**
- * Stitch Screen 9 (`carta_wallet`): Carta Wallet • Экономика и Казна Дома
+ * Stitch Screen 9 (`carta_wallet`): Кошелёк клуба
  */
 export const CartaWalletModal: React.FC<{
   open: boolean;
+  accountLocked?: boolean;
   onClose: () => void;
-}> = ({ open, onClose }) => {
+}> = ({ open, onClose, accountLocked }) => {
   const {
     state,
     vipTier,
@@ -124,13 +125,13 @@ export const CartaWalletModal: React.FC<{
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Carta Wallet • Экономика и Казна Дома"
+            aria-label="Кошелёк клуба"
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
-            className="apple-sheet"
+            className="apple-sheet club-dialog wallet-dialog"
             tabIndex={-1}
             style={{
               width: '100%',
@@ -150,13 +151,13 @@ export const CartaWalletModal: React.FC<{
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                 <SuitPip suit="spades" size={19} colorOverride="#C8232C" />
                 <h2 className="font-display" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>
-                  Carta Wallet • Экономика и Казна Дома
+                  Кошелёк клуба
                 </h2>
               </div>
 
               <button type="button" className="apple-btn" onClick={onClose} style={{ padding: '0.34rem 0.85rem', color: 'var(--fg-secondary)' }}>
                 <IconClose size={14} />
-                <span>В лобби</span>
+                <span>Закрыть</span>
               </button>
             </header>
 
@@ -269,13 +270,15 @@ export const CartaWalletModal: React.FC<{
                         key={acc.mode}
                         type="button"
                         onClick={() => setAccountMode(acc.mode)}
+                        disabled={accountLocked}
+                        title={accountLocked ? 'Сменить счёт можно в меню игр' : undefined}
                         style={{
                           textAlign: 'left',
                           padding: '0.85rem 1rem',
                           borderRadius: 16,
                           background: 'rgba(19, 38, 30, 0.85)',
                           border: active ? '1.5px solid #C89F53' : '1px solid var(--border-subtle)',
-                          cursor: 'pointer',
+                          cursor: accountLocked ? 'default' : 'pointer',
                           display: 'flex',
                           flexDirection: 'column',
                           justifyContent: 'space-between',

@@ -96,53 +96,6 @@ function sortHandThousand(cards: readonly Card[]): Card[] {
    Shared Sub-UI: Brass Parlor Frame, Opponent Mini Card Stack & Seat Plaque
    ========================================================================== */
 
-const ParlorBrassFrame: React.FC = () => (
-  <div
-    aria-hidden="true"
-    style={{
-      pointerEvents: 'none',
-      position: 'absolute',
-      inset: 14,
-      borderRadius: 16,
-      border: '1px solid rgba(200, 159, 83, 0.24)',
-      zIndex: 0,
-    }}
-  >
-    <svg
-      style={{ position: 'absolute', top: -1, left: -1, width: 24, height: 24, color: 'rgba(200, 159, 83, 0.72)' }}
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <path d="M1 16V4a3 3 0 0 1 3-3h12" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="5" cy="5" r="1.5" fill="currentColor" />
-    </svg>
-    <svg
-      style={{ position: 'absolute', top: -1, right: -1, width: 24, height: 24, color: 'rgba(200, 159, 83, 0.72)' }}
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <path d="M23 16V4a3 3 0 0 0-3-3H8" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="19" cy="5" r="1.5" fill="currentColor" />
-    </svg>
-    <svg
-      style={{ position: 'absolute', bottom: -1, left: -1, width: 24, height: 24, color: 'rgba(200, 159, 83, 0.72)' }}
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <path d="M1 8v12a3 3 0 0 0 3 3h12" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="5" cy="19" r="1.5" fill="currentColor" />
-    </svg>
-    <svg
-      style={{ position: 'absolute', bottom: -1, right: -1, width: 24, height: 24, color: 'rgba(200, 159, 83, 0.72)' }}
-      viewBox="0 0 24 24"
-      fill="none"
-    >
-      <path d="M23 8v12a3 3 0 0 1-3 3H8" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="19" cy="19" r="1.5" fill="currentColor" />
-    </svg>
-  </div>
-);
-
 const MiniCardFan: React.FC<{
   count: number;
   maxVisible?: number;
@@ -949,7 +902,6 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
           gap: '0.95rem',
         }}
       >
-        <ParlorBrassFrame />
         {/* Top Salon HUD: Match Race to 1000, Active Trump & Controls */}
         <div
           style={{
@@ -1148,8 +1100,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
           })}
         </div>
 
-        {/* Center Felt Stage: Bidding Talon / Talon Reveal / Trick Triangle / Summary */}
-        <div
+        <div className="trick-center"
           style={{
             position: 'relative',
             flex: 1,
@@ -1195,7 +1146,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
 
           {/* Phase 1 & 2: Bidding or Talon Reveal */}
           {(phase === 'bidding' || phase === 'talon_reveal') && (
-            <div
+            <div className="talon"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -1590,8 +1541,7 @@ const Thousand1000Table: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWalle
             })}
           </div>
 
-          {/* Marriage Values Reference Footer */}
-          <div
+          <div className="marriage-reference"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -2114,7 +2064,6 @@ const HeartsTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
           gap: '0.8rem',
         }}
       >
-        <ParlorBrassFrame />
         {/* Top Salon HUD */}
         <div
           style={{
@@ -2866,7 +2815,6 @@ const SpadesTable: React.FC<{ onOpenWallet: () => void }> = ({ onOpenWallet }) =
           gap: '0.8rem',
         }}
       >
-        <ParlorBrassFrame />
         {/* Top Salon HUD */}
         <div
           style={{

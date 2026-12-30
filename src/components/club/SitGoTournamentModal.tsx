@@ -194,7 +194,7 @@ export const SitGoTournamentModal: React.FC<{ open: boolean; onClose: () => void
             exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
-            className="apple-sheet"
+            className="apple-sheet club-dialog cup-dialog"
             role="dialog" aria-modal="true" aria-label="Кубок Carta" tabIndex={-1}
             style={{
               width: '100%',

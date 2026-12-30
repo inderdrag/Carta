@@ -1,30 +1,4 @@
-.tile-play {
-  position: absolute;
-  inset: 0;
-  border: none;
-  border-radius: inherit;
-  background: transparent;
-  cursor: pointer;
-  z-index: 3;
-}
-.game-tile { position: relative; }
-.tile-guide {
-  position: relative;
-  z-index: 4;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  font: 550 .84rem var(--font-sans);
-  cursor: pointer;
-  margin-top: auto;
-  padding: .3rem .4rem;
-  border-radius: 8px;
-  background: transparent;
-  border: 0;
-  color: var(--guide-ink);
-}
-.tile-guide:hover,.guide-top:hover { background: var(--accent-brass-soft); }
+.guide-top:hover { background: var(--accent-brass-soft); }
 :root { --guide-ink: #e6c88c; }
 [data-theme=ivory] { --guide-ink: #765010; }
 .guide-overlay {
@@ -126,3 +100,25 @@
   .guide-layout nav button { white-space: nowrap; padding: 10px; font-size: .83rem; }
   .guide-text { padding: 18px; }
 }
+
+.guide-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(110deg, #ddae5715, transparent);
+}
+.chapter-art {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  width: 38%;
+  top: -18%;
+  aspect-ratio: 16/9;
+  opacity: .8;
+  mask-image: linear-gradient(90deg,transparent 1%,black 60%,#0007);
+}
+.guide-head h2 { max-width: 59vw; }
+.guide-head button { flex-shrink: 0; }
+.guide-top { background: none; border: 0; border-radius: 8px; padding: 6px; cursor: pointer; }
+@media (max-width:760px) { .chapter-art { opacity: .4; } }

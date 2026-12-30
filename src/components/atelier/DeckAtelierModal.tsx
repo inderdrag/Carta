@@ -27,7 +27,7 @@ const SHOWCASE_RANKS: { rank: Rank; label: string }[] = [
 ];
 
 /**
- * Stitch Screen 2 (`carta_2`): Carta • Ателье Колоды и Рубашек
+ * Stitch Screen 2 (`carta_2`): Колоды и оформление
  */
 export const DeckAtelierModal: React.FC<{
   open: boolean;
@@ -82,13 +82,13 @@ export const DeckAtelierModal: React.FC<{
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Carta • Ателье Колоды и Рубашек"
+            aria-label="Колоды и оформление"
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.16 } }}
             transition={SPRING_SHEET}
             onClick={(e) => e.stopPropagation()}
-            className="apple-sheet"
+            className="apple-sheet club-dialog atelier-dialog"
             tabIndex={-1}
             style={{
               width: '100%',
@@ -107,7 +107,7 @@ export const DeckAtelierModal: React.FC<{
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                 <SuitPip suit="spades" size={19} colorOverride="#C8232C" />
                 <h2 className="font-display" style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
-                  Carta • Ателье Колоды и Рубашек
+                  Колоды и оформление
                 </h2>
               </div>
 
@@ -128,7 +128,7 @@ export const DeckAtelierModal: React.FC<{
 
                 <button type="button" className="apple-btn" onClick={onClose} style={{ padding: '0.34rem 0.85rem', color: 'var(--fg-secondary)' }}>
                   <IconClose size={14} />
-                  <span>В лобби</span>
+                  <span>Закрыть</span>
                 </button>
               </div>
             </header>

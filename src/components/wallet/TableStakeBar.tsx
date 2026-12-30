@@ -15,6 +15,7 @@ export const TableStakeBar: React.FC<{
   onOpenWallet: () => void;
   chips?: number[];
   leftSlot?: React.ReactNode;
+  action?: React.ReactNode;
 }> = ({
   stake,
   onChangeStake,
@@ -24,6 +25,7 @@ export const TableStakeBar: React.FC<{
   onOpenWallet,
   chips,
   leftSlot,
+  action,
 }) => {
   const { state, activeBalance, activeLeague, leagueStakes } = useEconomy();
   const options = chips ?? leagueStakes;
@@ -37,7 +39,7 @@ export const TableStakeBar: React.FC<{
   const readyContracts = state.contracts.filter((c) => !c.claimed && c.progress >= c.target).length;
 
   return (
-    <div
+    <div className="stake-bar"
       style={{
         display: 'flex',
         alignItems: 'center',
@@ -122,6 +124,7 @@ export const TableStakeBar: React.FC<{
             return (
               <button
                 key={val}
+                aria-pressed={active}
                 type="button"
                 disabled={disabled}
                 onClick={() => {
@@ -151,6 +154,7 @@ export const TableStakeBar: React.FC<{
             {potLabel ?? 'На кону'}: {formatMoney(potAmount ?? stake, state.accountMode)}
           </span>
         )}
+        {!locked && action}
       </div>
     </div>
   );

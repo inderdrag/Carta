@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { coverImage } from '../core/covers';
 import { GUIDES } from '../core/guides';
 import type { GameSpec } from '../core/gameCatalog';
 import { SPRING_SHEET } from '../core/springs';
@@ -43,6 +44,9 @@ export function GameGuide({ game, onClose }: { game: GameSpec; onClose: () => vo
         initial={{ opacity: 0, y: 30, scale: .95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: .98, transition: { duration: .16 } }} transition={SPRING_SHEET}>
         <header className="guide-head">
+          <div className="chapter-art" aria-hidden="true">
+            <span className="cover-art" style={coverImage(game.id)}/>
+          </div>
           <div>
             <span className="guide-kicker"><IconBook size={15} /> Как играть</span>
             <h2 className="font-display" id="guide-title">{game.title}</h2>

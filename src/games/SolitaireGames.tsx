@@ -327,7 +327,7 @@ const SalonHudFrame: React.FC<{
   const pct = Math.min(100, Math.round((progressCurrent / Math.max(1, progressTotal)) * 100));
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
+    <div className="solitaire-room" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
       {/* Prize Stake Bar */}
       <TableStakeBar
         stake={stake}
@@ -339,8 +339,7 @@ const SalonHudFrame: React.FC<{
         chips={modeChips}
       />
 
-      {/* Single Ultra-Clean Minimalist Stitch Toolbar */}
-      <div
+      <div className="solitaire-tools"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -547,8 +546,7 @@ const SalonHudFrame: React.FC<{
         <div style={{ position: 'relative', zIndex: 2 }}>{children}</div>
       </div>
 
-      {/* Subtle Bottom Status Whisper */}
-      <div
+      <div className="solitaire-hints"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -557,7 +555,7 @@ const SalonHudFrame: React.FC<{
           gap: '0.5rem',
           padding: '0 0.35rem',
           fontSize: '0.76rem',
-          color: 'rgba(250, 246, 238, 0.68)',
+          color: 'var(--fg-secondary)',
         }}
       >
         <span>{statusText}</span>
@@ -3366,7 +3364,7 @@ const PyramidTable: React.FC<{
   const vpScale = useCardViewportScale();
   const dims = getScaledCardDims(cardSize, vpScale);
   const stepX = Math.round(dims.w * 1.12);
-  const stepY = Math.round(dims.h * 0.44);
+  const stepY = Math.round(dims.h * 0.365);
   const pyramidWidth = 6 * stepX + dims.w;
   const pyramidHeight = 6 * stepY + dims.h;
 
@@ -3431,6 +3429,7 @@ const PyramidTable: React.FC<{
       }
     >
       <div
+        className="pyramid-board"
         ref={containerRef}
         style={{
           display: 'flex',

@@ -17,7 +17,7 @@ import { formatMoney, useEconomy } from '../core/economy';
 import { GameTableProps } from '../core/gameCatalog';
 import { PlayingCard } from '../components/cards/PlayingCard';
 import { OpponentAvatar, PhysicalDiscardPile, VolumetricDeck } from '../components/table/TableRealism';
-import { IconRefresh, IconShield, IconTrophy, SuitPip } from '../components/icons/Icons';
+import { IconDeck, IconRefresh, IconShield, IconTrophy, SuitPip } from '../components/icons/Icons';
 import { TableStakeBar } from '../components/wallet/TableStakeBar';
 
 /* ==========================================================================
@@ -99,7 +99,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
     const hands = table.querySelectorAll<HTMLElement>('.durak-hand, .opponent-hand');
     const flights: Animation[] = [];
     hands.forEach((hand, seat) => Array.from(hand.children).forEach((wrapper, i) => {
-      const dest = wrapper.getBoundingClientRect();
+      const dest = wrapper.querySelector('.playing-card')?.getBoundingClientRect() ?? wrapper.getBoundingClientRect();
       const dx = deckRect.left + deckRect.width / 2 - dest.left - dest.width / 2;
       const dy = deckRect.top + deckRect.height / 2 - dest.top - dest.height / 2;
       const flight = wrapper.animate([
@@ -159,7 +159,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
 
     if (playerFirst) {
       setTurnRole('player-attack');
-      setBanner(`Ваш ход • Козырь — ${SUIT_NAMES_RU[tSuit].nom}`);
+      setBanner('Ваш ход');
     } else {
       setTurnRole('ai-thinking');
       setBanner(`Ходит соперник (младший козырь)`);
@@ -307,10 +307,10 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
           setTurnRole('player-defend');
         }
       }
-    }, 480);
+    }, motionEnabled && discardCount === 0 && bouts.length === 0 && deck.length === 24 ? 850 : 480);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turnRole, bouts, aiHand, playerHand, deck, trumpSuit, tableRanks, sweepingDir]);
+  }, [turnRole, bouts, aiHand, playerHand, deck, trumpSuit, tableRanks, sweepingDir, motionEnabled, discardCount]);
 
   const canTransferWith = (card: Card): boolean => {
     if (!transferable || bouts.length === 0 || bouts.length >= 6) return false;
@@ -497,9 +497,17 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
   const anyTransferPossible =
     transferable && turnRole === 'player-defend' && playerHand.some((c) => canTransferWith(c));
 
+  const thinking = waiting || turnRole === 'ai-thinking';
+  const emptyTable = bouts.length === 0;
+  const message = turnRole === 'finished' ? banner : sweepingDir ? 'Собираем карты…' : thinking
+    ? 'Граф Орлов обдумывает ход…' : banner;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+    <div className="duel">
       <TableStakeBar
+        action={<button className="apple-btn apple-btn-brass stake-action" disabled={waiting}
+          title="Начать новую раздачу с выбранной ставкой" onClick={() => startNewMatch(true)}>
+          Играть на {formatMoney(stake, state.accountMode)}
+        </button>}
         stake={stake}
         onChangeStake={setStake}
         locked={activeStake > 0 && turnRole !== 'finished'}
@@ -512,23 +520,14 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
         <div
           ref={arena}
           className="felt-arena durak-arena"
-          style={{
-            padding: '1.2rem 1.35rem',
-            minHeight: 540,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '0.9rem',
-          }}
         >
-          {/* Top Row: Opponent Cameo + Fanned Hand + Volumetric 3D Deck with Trump */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', zIndex: 2 }}>
-            <div style={{ display: 'flex', minWidth: 0, alignItems: 'center', gap: '0.85rem', minHeight: 112, paddingTop: 10, paddingLeft: 8 }}>
+          <div className="duel-seats">
+            <div className="duel-profile" data-active={thinking}>
               <OpponentAvatar
                 name="Граф Орлов"
-                size={46}
-                active={turnRole === 'ai-thinking'}
-                thinking={turnRole === 'ai-thinking'}
+                size={60}
+                active={thinking}
+                thinking={thinking}
                 reaction={
                   sweepingDir === 'bito'
                     ? 'Бито, хорошо!'
@@ -541,6 +540,11 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                           : null
                 }
               />
+              <div className="duel-name">
+                Граф Орлов
+                <small><IconDeck size={14}/>{aiHand.length} на руках</small>
+              </div>
+            </div>
               <div className="opponent-hand" style={{ display: 'flex', alignItems: 'center' }}>
               {aiHand.map((c, idx) => {
                 const mid = (aiHand.length - 1) / 2;
@@ -569,10 +573,9 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                 );
               })}
               </div>
-            </div>
 
             {/* Volumetric 3D Deck + Sideways Open Trump + Physical Messy Discard Pile ("Бито") */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.1rem' }}>
+            <div className="duel-deck">
               <PhysicalDiscardPile
                 totalCount={discardCount}
                 lastCards={lastBitoCards}
@@ -609,7 +612,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                   </div>
                 )}
 
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.76rem', color: 'rgba(250,246,238,0.8)' }}>
+                <div className="trump-label">
                   <SuitPip
                     suit={trumpSuit}
                     size={13}
@@ -617,19 +620,14 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                     colorOverride={trumpSuit === 'hearts' || trumpSuit === 'diamonds' ? '#F26B73' : '#EAE3D2'}
                   />
                   <span>
-                    {SUIT_NAMES_RU[trumpSuit].nom} • Бито {discardCount}
+                    Козырь — {SUIT_NAMES_RU[trumpSuit].nom}
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Center Table: Animated Bouts with Sweep & Sealed Z-Layers */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.85rem', zIndex: 4 }}>
-            <div style={{ fontSize: '0.86rem', fontWeight: 560, color: 'rgba(250,246,238,0.88)', textAlign: 'center' }}>
-              {banner}
-            </div>
-
+          <div className="duel-center">
             <motion.div
               data-drop-zone="durak-table"
               animate={
@@ -642,23 +640,26 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                       : { x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }
               }
               transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'center',
-                gap: '1.35rem',
-                minHeight: 168,
-                minWidth: 340,
-                padding: '0.45rem 1.25rem',
-                borderRadius: 20,
-                alignItems: 'center',
-                transition: 'box-shadow 160ms ease, background 160ms ease',
-              }}
+              className="duel-bouts"
             >
+              {emptyTable && !winner && (
+                <div className="duel-mark" aria-hidden="true">
+                  <SuitPip suit="spades" size={44} colorOverride="currentColor" ornate />
+                  <span>Carta</span>
+                </div>
+              )}
+              {winner && <div className="duel-result">
+                <IconTrophy size={34} />
+                <strong>{winner === 'player' ? 'Победа!' : winner === 'ai' ? 'Партия окончена' : 'Ничья'}</strong>
+                <button className="apple-btn apple-btn-brass" onClick={() => startNewMatch(false)}>
+                  <IconRefresh size={17} /> Ещё раз без ставки
+                </button>
+              </div>}
               {bouts.map((bout, idx) => {
                 const isTarget = turnRole === 'player-defend' && !bout.defense && selectedBoutIdx === idx;
                 return (
                   <div
+                    className="duel-pair"
                     key={bout.attack.id}
                     data-drop-zone={!bout.defense ? `durak-bout-${idx}` : undefined}
                     onClick={() => {
@@ -674,7 +675,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                     }}
                   >
                     {/* Attack Card strictly at zIndex 1 */}
-                    <div style={{ position: 'absolute', top: 0, left: 0, zIndex: 1 }}>
+                    <div className="landed" style={{ position: 'absolute', top: 0, left: 0, zIndex: 1, transform: 'rotate(-4deg)' }}>
                       <PlayingCard
                         card={bout.attack}
                         faceUp
@@ -688,7 +689,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
 
                     {/* Defense Card strictly above at zIndex 10 with clean diagonal offset */}
                     {bout.defense && (
-                      <div
+                      <div className="landed"
                         style={{
                           position: 'absolute',
                           top: 20,
@@ -712,8 +713,11 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
               })}
             </motion.div>
 
-            {/* Clean Context Actions */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', justifyContent: 'center', minHeight: 38 }}>
+            <div className="duel-controls">
+              <div className="duel-status" role="status" data-active={!thinking && !winner}>
+                <span key={message}>{message}</span>
+                {!thinking && !winner && emptyTable && <small>Выберите карту для атаки</small>}
+              </div>
               {turnRole === 'player-attack' && bouts.length > 0 && uncoveredIndices.length === 0 && (
                 <button type="button" className="apple-btn apple-btn-emerald" disabled={waiting} onClick={handleCallBito}>
                   Бито
@@ -739,24 +743,18 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                 </>
               )}
 
-              {(turnRole === 'finished' || activeStake === 0) && (
-                <button type="button" className="apple-btn apple-btn-brass" disabled={waiting} onClick={() => startNewMatch(true)}>
-                  <IconRefresh size={14} />
-                  Играть на {formatMoney(stake, state.accountMode)}
-                </button>
-              )}
             </div>
           </div>
 
           {/* Bottom Row: Fanned Player Hand with Arc & Direct-Manipulation Flick */}
-          <div className="durak-hand" style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', minHeight: 146, paddingTop: 10, zIndex: 6 }}>
+          <div className="durak-hand">
             {playerHand.map((card, idx) => {
               const legal = isPlayerCardPlayable(card);
               const mid = (playerHand.length - 1) / 2;
               const offsetFromMid = idx - mid;
-              const angle = offsetFromMid * Math.min(2.5, 23 / playerHand.length);
-              const archY = Math.min(14, Math.abs(offsetFromMid) * 2.2);
-              const overlap = playerHand.length > 9 ? -28 : playerHand.length > 6 ? -16 : -6;
+              const angle = offsetFromMid * Math.min(4, 26 / playerHand.length);
+              const archY = 16 * (offsetFromMid / Math.max(1, mid)) ** 2;
+              const overlap = playerHand.length > 9 ? -32 : playerHand.length > 6 ? -20 : -12;
 
               return (
                 <div
@@ -777,6 +775,7 @@ const DurakArena: React.FC<{ transferable: boolean; onOpenWallet: () => void }> 
                     dealFrom="none"
                     playable={legal}
                     draggableZone={legal}
+                    flickToPlay={legal}
                     onDropOnZone={(zoneId) => {
                       if (!legal) return;
                       if (zoneId.startsWith('durak-bout-')) {

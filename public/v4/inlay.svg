@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 800" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wire" x2="1" y2=".6">
+      <stop stop-color="#f8dc97"/><stop offset=".26" stop-color="#efd6a8"/><stop offset=".55" stop-color="#cca358"/><stop offset=".82" stop-color="#ffe4a6"/><stop offset="1" stop-color="#ad7c38"/>
+    </linearGradient>
+    <g id="corner" fill="none" stroke="#f3cf86">
+      <path d="M1 119V74Q1 1 74 1h113M4 165V80Q4 4 80 4h102" stroke-opacity=".48"/>
+      <path d="M0 118C1 61 24 61 37 37S72 1 118 0M3 60C5 22 22 5 60 3" stroke-width="1.25"/>
+      <path d="M8 77C8 32 40 56 21 59 14 60 11 53 16 41S44 21 38 35Q32 44 31 36M77 8C32 8 56 40 59 21 60 14 53 11 41 16S21 44 35 38Q44 32 36 31"/>
+      <path d="M14 14Q20 21 28 20Q20 24 20 28Q21 20 14 14ZM38 38Q50 44 53 53Q44 50 38 38M1 106L5 117 1 128ZM106 1L117 5 128 1Z" fill="#ffdea6"/>
+      <circle cx="30" cy="30" r="2" fill="#ffebba"/>
+      <circle cx="58" cy="58" r="1.7" fill="#ffebba"/>
+    </g>
+    <g id="flourish" stroke="#eac379" fill="none">
+      <path d="M-136 0Q-63 2-38 6Q-15 12 0 21Q15 12 38 6Q63 2 136 0M-85 0Q-28 1-10 13M85 0Q28 1 10 13"/>
+      <path fill="#ecc379" d="M0 4L5 10 0 16-5 10ZM-66 3L-55 0-44 4ZM66 3L55 0 44 4Z"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="1438" height="798" rx="66" fill="none" stroke="url(#wire)" stroke-width="1.35" opacity=".8"/>
+  <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(1440) scale(-1 1)"/>
+  <use xlink:href="#corner" transform="translate(0 800) scale(1 -1)"/>
+  <use xlink:href="#corner" transform="translate(1440 800) scale(-1)"/>
+  <use xlink:href="#flourish" transform="translate(720 1)"/>
+  <use xlink:href="#flourish" transform="translate(720 799) scale(1 -1)"/>
+  <use xlink:href="#flourish" transform="translate(1 400) rotate(-90)"/>
+  <use xlink:href="#flourish" transform="translate(1439 400) rotate(90)"/>
+</svg>

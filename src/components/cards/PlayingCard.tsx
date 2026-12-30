@@ -191,8 +191,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         setDragOffset({ x: dx, y: dy });
         const { vx, vy } = velocityRef.current.getVelocity();
         setTilt({
-          rx: Math.max(-18, Math.min(18, -vy * 0.016)),
-          ry: Math.max(-22, Math.min(22, vx * 0.016)),
+          rx: enabled ? Math.max(-18, Math.min(18, -vy * 0.016)) : 0,
+          ry: enabled ? Math.max(-22, Math.min(22, vx * 0.016)) : 0,
           glareX: Math.round(relX * 100),
           glareY: Math.round(relY * 100),
         });
@@ -277,8 +277,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
     onClick();
   };
 
-  const yLift = selected ? -18 : isHovered && interactive ? -12 : playable ? -5 : dimmed ? 4 : 0;
-  const hoverScale = isPressed ? 0.965 : isHovered && interactive ? 1.038 : 1;
+  const yLift = selected ? -18 : enabled && isHovered && interactive ? -18 : playable ? -5 : dimmed ? 4 : 0;
+  const hoverScale = !enabled ? 1 : isPressed ? 0.965 : isHovered && interactive ? 1.055 : 1;
 
   const initialAnim =
     !enabled || dealFrom === 'none'
@@ -286,7 +286,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       : dealFrom === 'top'
         ? { opacity: 0, x: 180, y: -110, scale: 0.78, rotate: -14 }
         : dealFrom === 'bottom'
-          ? { opacity: 0, x: 140, y: -90, scale: 0.8, rotate: 11 }
+          ? { opacity: 0, x: 52, y: 120, scale: 0.87, rotate: 11 }
           : { opacity: 0, x: 210, y: -120, scale: 0.78, rotate: -12 };
 
   const sharedLayoutId = layoutScope ? `${layoutScope}-${card.id}` : undefined;
@@ -314,6 +314,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         delay: initialAnim && dealIndex > 0 ? Math.min(dealIndex * 0.06, 0.48) : 0,
         layout: FLIGHT_SPRING,
       }}
+      data-playable={playable || undefined}
       className={`playing-card ${className ?? ''}`}
       style={{
         position: 'relative',
@@ -343,11 +344,11 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         }}
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
-        role={interactive ? 'button' : undefined}
+        role={interactive ? 'button' : 'img'}
         tabIndex={interactive ? 0 : undefined}
         aria-label={faceUp ? getCardFullNameRu(card) : 'Закрытая карта'}
         onKeyDown={(e) => {
-          if (interactive && onClick && (e.key === 'Enter' || e.key === ' ')) {
+          if (!e.repeat && interactive && onClick && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             onClick();
           }
@@ -369,6 +370,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
         }}
       >
         <motion.div
+          aria-hidden="true"
           initial={false}
           animate={{ rotateY: faceUp ? 0 : 180 }}
           transition={FLIP_SPRING}
